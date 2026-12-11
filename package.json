@@ -38,9 +38,9 @@
   },
   "files": ["AGENTS.md", "dist", "LICENSE", "README.md"],
   "exports": {
-    "./placeholder": {
-      "import": "./dist/placeholder/index.js",
-      "types": "./dist/placeholder/index.d.ts"
+    "./endpoint": {
+      "import": "./dist/endpoint/index.js",
+      "types": "./dist/endpoint/index.d.ts"
     }
   },
   "devDependencies": {

@@ -14,7 +14,7 @@
 
 TypeScript building blocks for AI apps: providers, streaming, tool calls, structured output, cost tracking and a canned demo mode. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common).
 
-> **Status: scaffold.** The repo is set up (tooling, CI, agent files) but ships no feature code yet, and nothing is published to npm. The package contains a single `./placeholder` subpath. What goes in first is tracked in [ROADMAP.md](ROADMAP.md).
+> **Status: scaffold.** The repo is set up (tooling, CI, agent files) but ships no feature code yet, and nothing is published to npm. The package contains a single `./endpoint` subpath, a stub the first real module will replace. What goes in first is tracked in [ROADMAP.md](ROADMAP.md).
 
 ## Features
 
@@ -34,14 +34,14 @@ npm install @rtorcato/ai-common
 Always import from a subpath. The root has no export, so `import ... from '@rtorcato/ai-common'` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 ```ts
-import { placeholder } from '@rtorcato/ai-common/placeholder'
+import { placeholder } from '@rtorcato/ai-common/endpoint'
 ```
 
 ## Modules
 
 | Module | Exports |
 |---|---|
-| `placeholder` | `placeholder` (scaffold only; removed when the first real module lands) |
+| `endpoint` | `placeholder` (a stub; replaced by the real endpoint helpers) |
 
 ## Development
 

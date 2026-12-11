@@ -32,7 +32,7 @@ One folder per module under `src/<name>/` with an `index.ts` and an `index.test.
 
 `build.mjs` builds every `src/*/index.ts` into `dist/<name>/index.js`, and `.size-limit.cjs` gives each subpath a size budget automatically.
 
-`src/placeholder/` is scaffolding only. Delete it when the first real module lands, and remove its `exports` entry in the same PR.
+`src/endpoint/` is a stub (one trivial function plus its test) so the toolchain has something to build. The first real module lands there, replacing the stub, so nothing needs renaming.
 
 ## Commits & PRs
 
