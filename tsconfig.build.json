@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false, // Emit output files
+    "emitDeclarationOnly": true, // Emit only .d.ts files (JS is built by esbuild)
+    "declaration": true, // Generate .d.ts files
+    "declarationMap": true, // Generate sourcemaps for .d.ts files
+    "outDir": "dist", // Output directory for build
+    // Disable incremental for one-shot builds. A stale tsbuildinfo left behind
+    // makes tsc emit zero .d.ts files and publish a typeless tarball (js-common#53).
+    "incremental": false
+  },
+  "exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx"]
+}

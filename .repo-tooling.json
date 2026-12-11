@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.torcato.dev/repo-tooling/schemas/lockfile.json",
+  "version": 4,
+  "record": {
+    "config": {
+      "language": "js",
+      "projectName": "@rtorcato/ai-common",
+      "projectType": "library",
+      "typescript": {
+        "enabled": true,
+        "config": "base"
+      },
+      "linting": {
+        "tool": "biome",
+        "eslintConfig": "base"
+      },
+      "formatting": {
+        "tool": "biome"
+      },
+      "testing": {
+        "framework": "vitest",
+        "environment": "node"
+      },
+      "gitHooks": true,
+      "commitLint": true,
+      "semanticRelease": false,
+      "changesets": true,
+      "securityAutomation": true,
+      "bundler": "esbuild",
+      "aiSetup": true
+    },
+    "writtenBy": "@rtorcato/repo-tooling@6.7.2",
+    "writtenAt": "2026-12-11T14:47:02.745Z"
+  },
+  "rules": {
+    "mcp": {
+      "recommended": []
+    },
+    "exceptions": {},
+    "dependabot": {
+      "onPr": "label",
+      "label": "ai-review"
+    }
+  }
+}

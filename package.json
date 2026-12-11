@@ -1,0 +1,77 @@
+{
+  "name": "@rtorcato/ai-common",
+  "version": "0.0.0",
+  "description": "TypeScript building blocks for AI apps",
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "license": "MIT",
+  "keywords": ["ai", "llm", "typescript", "streaming", "tool-calls", "common"],
+  "author": "Richard Torcato",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rtorcato/ai-common.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rtorcato/ai-common/issues"
+  },
+  "homepage": "https://github.com/rtorcato/ai-common#readme",
+  "sideEffects": false,
+  "scripts": {
+    "build-dev": "node build.mjs && tsc --emitDeclarationOnly --project tsconfig.build.json",
+    "build-prod": "node build.mjs --prod && tsc --emitDeclarationOnly --project tsconfig.build.json",
+    "==================== Common ====================": "",
+    "lint": "pnpm exec biome lint .",
+    "format": "pnpm exec biome format .",
+    "check:fix": "pnpm exec biome check --fix",
+    "check": "pnpm exec biome check .",
+    "prepare": "husky",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "coverage": "vitest run --coverage",
+    "size": "size-limit",
+    "knip": "knip",
+    "commit": "cz",
+    "changeset": "changeset",
+    "verify": "pnpm typecheck && pnpm check && pnpm exec vitest run",
+    "================================================": ""
+  },
+  "files": ["AGENTS.md", "dist", "LICENSE", "README.md"],
+  "exports": {
+    "./placeholder": {
+      "import": "./dist/placeholder/index.js",
+      "types": "./dist/placeholder/index.d.ts"
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@changesets/cli": "^3.1.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@rtorcato/repo-ai": "^3.13.1",
+    "@rtorcato/repo-tooling": "^6.7.2",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
+    "esbuild": "^0.28.2",
+    "esbuild-node-externals": "^2.0.0",
+    "husky": "^9.1.7",
+    "knip": "^6.50.0",
+    "size-limit": "^14.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

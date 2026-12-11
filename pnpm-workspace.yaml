@@ -1,0 +1,14 @@
+packages:
+  # The published package is the workspace root. Changesets only sees listed
+  # packages, so without `.` every changeset fails with "not in the workspace".
+  - .
+
+allowBuilds:
+  esbuild: false
+
+minimumReleaseAgeExclude:
+  - '@rtorcato/*'
+
+# Don't re-verify node_modules on every script run — the check costs a
+# second per invocation and CI installs with --frozen-lockfile anyway.
+verifyDepsBeforeRun: false
