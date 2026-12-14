@@ -1,8 +1,8 @@
 # Using @rtorcato/ai-common
 
-`@rtorcato/ai-common` is the TypeScript building-blocks library for AI apps: providers, streaming, tool calls, structured output, cost tracking and a canned demo mode. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common), ESM-only for Node.js >= 24, with one subpath export per concern and no package root export.
+`@rtorcato/ai-common` is a TypeScript building-blocks library for AI apps. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common), ESM-only for Node.js >= 24, with one subpath export per concern and no package root export.
 
-> **Status: scaffold.** The package ships a single `./endpoint` subpath, a stub, so the toolchain has something to build and test. The first real module lands there. The real modules are chosen in [ROADMAP.md](ROADMAP.md) and are not published yet.
+> **Status: scaffold.** The package ships a single `./endpoint` subpath, a stub, so the toolchain has something to build and test. Nothing is published yet.
 
 ## Rules
 
@@ -28,6 +28,15 @@ Import from `@rtorcato/ai-common/<module>`.
 | Module | Exports |
 |---|---|
 | endpoint | placeholder (a stub; replaced by the real endpoint helpers) |
+
+### Planned (not available, do not import)
+
+| Module | Issue | What it is for |
+|---|---|---|
+| endpoint | [#4](https://github.com/rtorcato/ai-common/issues/4) | Provider endpoint rules, safe in the browser |
+| net | [#5](https://github.com/rtorcato/ai-common/issues/5) | SSRF-safe `fetch`, Node.js only |
+| providers | [#6](https://github.com/rtorcato/ai-common/issues/6) | AI SDK model factory and model listing |
+| redact | [#7](https://github.com/rtorcato/ai-common/issues/7) (optional) | Secret redaction for text sent to a provider |
 
 ## Working in this repo
 
