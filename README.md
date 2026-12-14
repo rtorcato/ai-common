@@ -12,9 +12,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24.0.0-brightgreen.svg)](https://nodejs.org/)
 
-TypeScript building blocks for AI apps: providers, streaming, tool calls, structured output, cost tracking and a canned demo mode. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common).
+TypeScript building blocks for AI apps. The first planned modules cover calling a model provider safely: endpoint rules, SSRF-safe fetch, a model factory and secret redaction. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common).
 
-> **Status: scaffold.** The repo is set up (tooling, CI, agent files) but ships no feature code yet, and nothing is published to npm. The package contains a single `./endpoint` subpath, a stub the first real module will replace. What goes in first is tracked in [ROADMAP.md](ROADMAP.md).
+> **Status: scaffold.** The repo is set up (tooling, CI, agent files) but ships no feature code yet, and nothing is published to npm. The package contains a single `./endpoint` subpath, a stub the first real module will replace. The planned modules are listed [below](#modules).
 
 ## Features
 
@@ -39,9 +39,14 @@ import { placeholder } from '@rtorcato/ai-common/endpoint'
 
 ## Modules
 
-| Module | Exports |
-|---|---|
-| `endpoint` | `placeholder` (a stub; replaced by the real endpoint helpers) |
+Only the `endpoint` stub exists today. It exports `placeholder`, which the real endpoint rules will replace. Everything below is planned and not yet usable.
+
+| Module | Status | What it is for |
+|---|---|---|
+| `endpoint` | Planned ([#4](https://github.com/rtorcato/ai-common/issues/4)) | Rules for which provider endpoints are allowed. No `node:` imports, so it is safe in the browser |
+| `net` | Planned ([#5](https://github.com/rtorcato/ai-common/issues/5)) | SSRF-safe `fetch` for Node.js: refuses redirects and blocked addresses |
+| `providers` | Planned ([#6](https://github.com/rtorcato/ai-common/issues/6)) | AI SDK model factory and model listing, with the `fetch` passed in by the caller |
+| `redact` | Planned, optional ([#7](https://github.com/rtorcato/ai-common/issues/7)) | Strips token-shaped strings from text before it is sent to a provider |
 
 ## Development
 
