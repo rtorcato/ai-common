@@ -1,9 +1,8 @@
-/* Homepage styles — src/pages/index.module.css */
-
+/* Landing page. Same recipe as the sibling sites, on the shared --jt-* tokens. */
 .hero {
 	position: relative;
 	overflow: hidden;
-	padding: 64px 24px 40px;
+	padding: 64px 24px 32px;
 }
 .heroGlow {
 	position: absolute;
@@ -11,10 +10,10 @@
 	left: 50%;
 	transform: translateX(-50%);
 	width: 900px;
-	height: 520px;
 	max-width: 100%;
-	background: radial-gradient(closest-side, var(--jt-accent-soft), transparent 70%);
+	height: 520px;
 	pointer-events: none;
+	background: radial-gradient(closest-side, var(--jt-accent-soft), transparent 70%);
 }
 .heroInner {
 	position: relative;
@@ -22,9 +21,7 @@
 	margin: 0 auto;
 	text-align: center;
 }
-
-/* Family mark: 72px tint tile above the wordmark. Dark mode gets an accent glow.
-   The wrapper centres it: Docusaurus sets display: initial on the themed img, which would beat a display: block here. */
+/* The wrapper centres the mark: ThemedImage sets its own display. */
 .heroMarkWrap {
 	display: flex;
 	justify-content: center;
@@ -34,23 +31,12 @@
 	width: 72px;
 	height: 72px;
 }
-:global(html[data-theme="dark"]) .heroMark {
-	filter: drop-shadow(0 0 28px color-mix(in srgb, var(--ifm-color-primary) 45%, transparent));
-}
-
-/* Text-only wordmark — "ai" in heading color, "-common" in accent. */
 .wordmark {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 2px;
-	font-family: var(--ifm-font-family-base);
+	margin: 0 0 18px;
 	font-size: clamp(40px, 8vw, 64px);
 	font-weight: 800;
 	letter-spacing: -0.04em;
 	line-height: 1;
-	margin: 0 0 18px;
-}
-.wmAi {
 	color: var(--jt-heading);
 }
 .wmDash {
@@ -59,46 +45,104 @@
 .wmCommon {
 	color: var(--jt-accent);
 }
-
 .tagline {
 	max-width: 640px;
-	margin: 0 auto 40px;
-	font-size: clamp(15px, 1.6vw, 18px);
-	line-height: 1.55;
+	margin: 0 auto;
+	font-size: clamp(17px, 1.6vw, 20px);
+	line-height: 1.5;
+	color: var(--jt-heading);
+}
+.heroSub {
+	margin: 6px auto 0;
+	font-size: 16px;
 	color: var(--jt-muted);
 }
 
-/* The install tabs and their "not published" warning. */
-.install {
-	width: 100%;
-	max-width: 460px;
+.codeCard {
+	max-width: 640px;
+	margin: 36px auto 0;
+	overflow: hidden;
 	text-align: left;
+	border: 1px solid var(--jt-border2);
+	border-radius: 14px;
+	background: var(--jt-code-bg);
+	box-shadow: var(--jt-shadow);
+}
+.codeTabs {
+	display: flex;
+	overflow-x: auto;
+	gap: 4px;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--jt-border);
+	background: var(--jt-surface2);
+}
+.codeTab {
+	appearance: none;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	font: 500 13px var(--ifm-font-family-monospace);
+	color: var(--jt-muted);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.codeTab:hover {
+	color: var(--jt-heading);
+}
+.codeTabActive,
+.codeTabActive:hover {
+	font-weight: 600;
+	color: var(--jt-accent);
+	border-bottom-color: var(--jt-accent);
+}
+.codeTab:focus-visible {
+	outline: 2px solid var(--jt-accent);
+	outline-offset: -4px;
+	border-radius: 6px;
+}
+/* Doubled class outranks the theme-scoped code block border. */
+.codePanel.codePanel :global(.theme-code-block),
+.codePanel.codePanel pre {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+.codePanel.codePanel pre {
+	min-height: 190px;
+	font-size: 13.5px;
+	line-height: 1.7;
+}
+/* vsLight's number green is 4.24:1 on this surface. !important beats Prism's inline colour. */
+:global([data-theme="light"]) .codePanel :global(.token.number) {
+	color: #077a4f !important;
 }
 
-.heroBody {
-	display: flex;
-	justify-content: center;
-	margin-bottom: 8px;
-}
-
-.heroActions {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 22px;
-	margin-top: 32px;
-}
 .heroButtons {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 14px;
 	justify-content: center;
+	margin-top: 32px;
 }
-.cta {
-	border-radius: 11px;
+.cta,
+.ctaSecondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	border-radius: 10px;
+}
+.cta:focus-visible,
+.ctaSecondary:focus-visible,
+.card:focus-visible {
+	outline: 3px solid var(--jt-accent);
+	outline-offset: 3px;
 }
 .ctaSecondary {
-	border-radius: 11px;
 	background: transparent;
 	border: 1px solid var(--jt-border2);
 	color: var(--jt-heading);
@@ -109,155 +153,47 @@
 	border-color: var(--jt-accent-border);
 	color: var(--jt-heading);
 }
-
-/* Code window */
-.codeWindow {
-	width: 100%;
-	max-width: 680px;
-	text-align: left;
+.install {
+	display: flex;
+	justify-content: center;
+	margin-top: 20px;
 }
-.codeFile {
-	padding: 0 4px 8px;
-	font: 500 12px var(--ifm-font-family-monospace);
-	color: var(--jt-faint);
-}
-
-/* Tab bar — segmented pill control, not plain text buttons */
-.codeTabs :global(.tabs) {
-	gap: 8px;
-	padding: 0 0 14px;
-}
-.codeTabs :global(.tabs__item) {
-	padding: 6px 14px;
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1.2;
+.status {
+	margin: 14px auto 0;
+	font-size: 14px;
 	color: var(--jt-muted);
-	border: 1px solid var(--jt-border2);
-	border-radius: 8px;
-	transition:
-		background 0.15s,
-		color 0.15s,
-		border-color 0.15s;
 }
-.codeTabs :global(.tabs__item:hover) {
-	background: var(--jt-surface2);
-	color: var(--jt-heading);
-}
-.codeTabs :global(.tabs__item--active) {
-	background: var(--jt-accent-soft);
-	border-color: var(--jt-accent-border);
-	color: var(--jt-accent);
-}
-.codeTabs :global(.margin-top--md) {
-	/* biome-ignore lint/complexity/noImportantStyles: Infima sets this margin with !important */
-	margin-top: 0 !important;
-}
-/* CodeBlock brings its own chrome — strip it so it blends into the window */
-.codePre {
-	margin: 0;
-	border: 1px solid var(--jt-border2);
-	border-radius: 14px;
-	box-shadow: var(--jt-shadow);
-}
-.codePre :global(pre) {
-	margin: 0;
-	padding: 16px;
-	background: transparent;
-	font: 500 12.5px / 1.8 var(--ifm-font-family-monospace);
+.status a {
+	text-decoration: underline;
 }
 
-/* Sections */
 .section {
 	max-width: 1200px;
 	margin: 0 auto;
-	padding: 54px 24px 8px;
+	padding: 40px 24px 8px;
+}
+.section:last-child {
+	padding-bottom: 72px;
 }
 .sectionHead {
 	display: flex;
-	align-items: flex-end;
+	align-items: baseline;
 	justify-content: space-between;
 	gap: 20px;
-	flex-wrap: wrap;
-	margin-bottom: 24px;
+	margin-bottom: 20px;
 }
 .h2 {
-	margin: 0 0 8px;
+	margin: 0;
 	font-size: 30px;
 	letter-spacing: -0.02em;
-	font-weight: 800;
 	color: var(--jt-heading);
 }
-.sub {
-	margin: 0;
-	font-size: 16px;
-	color: var(--jt-muted);
-}
-/* Self-contained button — no Infima classes, so nothing can override the colors. */
 .viewAll {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	height: 42px;
-	padding: 0 18px;
-	background: transparent;
-	border: 1px solid var(--jt-accent-border);
-	border-radius: 10px;
-	color: var(--jt-accent);
 	font-weight: 600;
 	font-size: 14px;
-	white-space: nowrap;
-	text-decoration: none;
-	transition: background 0.15s;
+	padding: 12px 0;
 }
-.viewAll:hover {
-	background: var(--jt-accent-soft);
-	color: var(--jt-accent);
-	text-decoration: none;
-}
-
-/* Pillars */
-.pillarGrid {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 16px;
-}
-.pillar {
-	padding: 22px;
-	background: var(--jt-surface);
-	border: 1px solid var(--jt-border);
-	border-radius: 14px;
-}
-.pillarIcon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 40px;
-	height: 40px;
-	margin-bottom: 14px;
-	background: var(--jt-accent-soft);
-	border: 1px solid var(--jt-accent-border);
-	border-radius: 10px;
-	color: var(--jt-accent);
-}
-.pillarIconSvg {
-	width: 20px;
-	height: 20px;
-}
-.pillarTitle {
-	font-weight: 700;
-	font-size: 15px;
-	color: var(--jt-heading);
-	margin-bottom: 5px;
-}
-.pillarDesc {
-	font-size: 13px;
-	line-height: 1.55;
-	color: var(--jt-muted);
-}
-
-/* Category cards */
-.catGrid {
+.pkgGrid {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
 	gap: 16px;
@@ -265,39 +201,41 @@
 .card {
 	display: block;
 	padding: 22px;
-	background: var(--jt-surface);
 	border: 1px solid var(--jt-border);
-	border-radius: 16px;
-	/* biome-ignore lint/complexity/noImportantStyles: Docusaurus <Link> ships an underline we need to suppress on cards */
-	text-decoration: none !important;
-	color: inherit;
-	transition:
-		transform 0.15s,
-		border-color 0.15s;
+	border-radius: 14px;
+	background: var(--jt-surface);
+	color: var(--jt-text);
 }
 .card:hover {
 	border-color: var(--jt-accent-border);
-	transform: translateY(-3px);
-}
-.cardHead {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	margin-bottom: 8px;
+	text-decoration: none;
+	color: var(--jt-text);
 }
 .cardName {
-	font-weight: 700;
-	font-size: 16px;
-	color: var(--jt-heading);
-}
-.cardCount {
-	font-size: 12px;
-	color: var(--jt-faint);
+	margin: 0 0 6px;
+	font: 600 18px var(--ifm-font-family-monospace);
+	color: var(--jt-accent);
 }
 .cardDesc {
 	margin: 0 0 14px;
-	font-size: 13px;
-	line-height: 1.5;
+	font-size: 14px;
+	line-height: 1.55;
+	color: var(--jt-muted);
+}
+.cardPlanned {
+	display: flex;
+	flex-direction: column;
+	background: transparent;
+	border-style: dashed;
+	border-color: var(--jt-border2);
+}
+.cardPlanned .cardName {
+	color: var(--jt-heading);
+}
+.planned {
+	margin-top: auto;
+	font-size: 12px;
+	font-weight: 600;
 	color: var(--jt-muted);
 }
 .chips {
@@ -306,41 +244,36 @@
 	gap: 6px;
 }
 .chip {
-	font: 500 12px var(--ifm-font-family-monospace);
-	padding: 3px 9px;
-	background: var(--jt-surface2);
+	padding: 3px 8px;
+	font-size: 12px;
 	border: 1px solid var(--jt-border);
-	border-radius: 7px;
+	border-radius: 6px;
+	background: var(--jt-code-bg);
 	color: var(--jt-text);
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 1200px) {
-	.catGrid {
+@media (max-width: 1100px) {
+	.pkgGrid {
 		grid-template-columns: repeat(2, 1fr);
 	}
 }
-@media (max-width: 996px) {
-	.pillarGrid {
-		grid-template-columns: repeat(2, 1fr);
-	}
-	.catGrid {
-		grid-template-columns: repeat(2, 1fr);
+@media (max-width: 600px) {
+	.pkgGrid {
+		grid-template-columns: 1fr;
 	}
 }
 @media (max-width: 760px) {
+	.hero {
+		padding: 40px 16px 24px;
+	}
+	.section {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
 	.heroButtons {
 		flex-direction: column;
-		width: 100%;
 	}
 	.heroButtons > * {
 		width: 100%;
-		justify-content: center;
-	}
-}
-@media (max-width: 560px) {
-	.pillarGrid,
-	.catGrid {
-		grid-template-columns: 1fr;
 	}
 }
