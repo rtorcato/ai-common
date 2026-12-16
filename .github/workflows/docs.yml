@@ -1,0 +1,38 @@
+name: Deploy docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/docs/**'
+      # The API pages are generated from the source comments, so a code change can change them.
+      - 'src/**'
+      - 'scripts/*.mjs'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/docs.yml'
+  # The changelog page is built from GitHub Releases.
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # https://docs.torcato.dev/ai-common/
+  # Pinned to a commit, never @main: this job hands over the Cloudflare secrets.
+  cloudflare:
+    permissions:
+      contents: read
+    uses: rtorcato/repo-tooling/.github/workflows/docs-deploy-cloudflare.yml@863492b9f3b85c60085a8435b372990ffc755b68 # v6.1.1
+    with:
+      build-filter: '@rtorcato/ai-common-docs'
+      build-output: apps/docs/build
+      worker-name: ai-common-docs
+      base-path: /ai-common/
+      route: docs.torcato.dev/ai-common/*
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

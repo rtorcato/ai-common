@@ -18,5 +18,5 @@ The inventory (https://github.com/rtorcato/ai-common/issues/2#issuecomment-76241
 
 ## Later
 
-- [ ] Publishing. There is no release workflow yet. What goes in first, and how the package publishes (npm OIDC trusted publishing behind an approval-gated `release` environment, like the other torcato.dev libraries), is decided with the repository owner.
-- [ ] Docs site, once there is more than one module to document.
+- [ ] Publishing. There is no release workflow yet. What goes in first, and how the package publishes (npm OIDC trusted publishing behind an approval-gated `release` environment, like the other torcato.dev libraries), is decided with the repository owner. At the first release, set `PUBLISHED` to `true` in `apps/docs/docusaurus.config.ts`.
+- [x] [#11](https://github.com/rtorcato/ai-common/issues/11) Docs site at https://docs.torcato.dev/ai-common/ (`apps/docs`).

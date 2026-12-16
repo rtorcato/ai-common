@@ -19,6 +19,10 @@ pnpm size                # per-subpath size budgets (run after build-prod)
 pnpm verify              # typecheck + check + tests, the same gate as the pre-push hook
 ```
 
+## Docs site
+
+`apps/docs/` is the Docusaurus site at https://docs.torcato.dev/ai-common/, deployed from `main` by `.github/workflows/docs.yml`. API pages are generated from the JSDoc by TypeDoc, one per subpath export. Build it with `pnpm --filter @rtorcato/ai-common-docs build`. `.pnpmfile.cjs` gives TypeDoc its own TypeScript 6, because TypeScript 7 has no compiler API.
+
 ## Code Style (Biome)
 
 - Tabs for indentation, 100-character line width

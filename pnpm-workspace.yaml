@@ -1,10 +1,14 @@
 packages:
+  - 'apps/*'
   # The published package is the workspace root. Changesets only sees listed
   # packages, so without `.` every changeset fails with "not in the workspace".
   - .
 
 allowBuilds:
+  core-js: false
+  core-js-pure: false
   esbuild: false
+  sharp: true
 
 minimumReleaseAgeExclude:
   - '@rtorcato/*'
@@ -12,3 +16,13 @@ minimumReleaseAgeExclude:
 # Don't re-verify node_modules on every script run — the check costs a
 # second per invocation and CI installs with --frozen-lockfile anyway.
 verifyDepsBeforeRun: false
+
+# Docs-only audit fixes: build-time dependencies of Docusaurus, none of which
+# reach the published package. Drop each entry once Docusaurus's own range
+# resolves to the patched release.
+overrides:
+  css-what@<8.1.0: '>=8.1.0'
+  serialize-javascript@<7.1.3: '>=7.1.3'
+  tinypool@<2.1.2: '>=2.1.2'
+  uuid@<11.1.1: '>=11.1.1'
+  websocket-driver@<0.8.3: '>=0.8.3'

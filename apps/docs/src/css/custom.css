@@ -1,0 +1,108 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: the mobile drawer must beat Infima's transform */
+/* Site theme: the shared design tokens + this project's accent. */
+@import "./_jt-tokens.css";
+@import "./theme.css";
+
+:root {
+	--ifm-color-primary: #9d3f93;
+	--jt-accent: #9d3f93;
+}
+
+html[data-theme="dark"] {
+	--ifm-color-primary: #e9a5e1;
+	--jt-accent: #e9a5e1;
+}
+
+/* Overview page: eyebrow, two-tone wordmark and the unpublished pill row. */
+.aic-eyebrow {
+	margin: 0 0 8px;
+	color: var(--jt-accent);
+	font-family: "Geist Mono", var(--ifm-font-family-monospace);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.aic-accent {
+	color: var(--jt-accent);
+}
+/* Same shape as shared-docs' Pills; doubled selector beats Infima's `.markdown ul`. */
+.aic-pills.aic-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+}
+.aic-pills > li {
+	display: inline-flex;
+	align-items: center;
+	height: 28px;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid var(--jt-border2);
+	border-radius: 999px;
+	background: var(--jt-surface2);
+	color: var(--jt-text);
+	font-family: "Geist Mono", var(--ifm-font-family-monospace);
+	font-size: 12.5px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.aic-pills > li:first-child {
+	border-color: var(--jt-accent-border);
+	background: var(--jt-accent-soft);
+	color: var(--jt-accent);
+}
+
+/* On phones the breadcrumb gives its room to the site name; the drawer's first row
+   already links to torcato.dev. */
+@media (max-width: 420px) {
+	.navbar__items .rt-home-crumb,
+	.navbar__items .rt-home-sep {
+		display: none;
+	}
+}
+
+/* Mobile drawer: one flat menu (see src/theme/Navbar/MobileSidebar). */
+.navbar-sidebar__items,
+.navbar-sidebar__items.navbar-sidebar__items--show-secondary {
+	transform: translate3d(0, 0, 0) !important;
+}
+.navbar-sidebar__items > .navbar-sidebar__item:nth-child(2),
+.navbar-sidebar__back {
+	display: none !important;
+}
+.jt-mobile-menu {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 4px 0;
+	margin: 0;
+	list-style: none;
+}
+.jt-mobile-menu__link {
+	display: block;
+	padding: 12px 14px;
+	border-radius: 8px;
+	color: var(--jt-heading);
+	font-weight: 600;
+	font-size: 15px;
+	text-decoration: none;
+}
+.jt-mobile-menu__link:hover,
+.jt-mobile-menu__link:focus-visible {
+	background: var(--jt-surface2);
+	color: var(--jt-heading);
+	text-decoration: none;
+}
+.jt-mobile-menu__link--active {
+	background: var(--jt-accent-soft);
+	color: var(--jt-accent);
+}
+.jt-mobile-menu__external::after {
+	content: " ↗";
+	color: var(--jt-faint);
+	font-weight: 400;
+}

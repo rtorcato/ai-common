@@ -1,4 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignoreDependencies": ["@rtorcato/repo-ai"]
+  "ignoreDependencies": ["@rtorcato/repo-ai"],
+  "ignoreWorkspaces": ["apps/docs"],
+  "ignore": ["scripts/sync-changelog.mjs", "scripts/typedoc.mjs"]
 }
