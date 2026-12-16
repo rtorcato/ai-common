@@ -8,7 +8,9 @@ const NODE_BUILTINS = builtinModules.flatMap((m) => [m, `node:${m}`])
 // new module is covered the moment it lands in `exports`.
 // ponytail: one shared default; a bigger module gets an override.
 const DEFAULT_LIMIT = '500 B'
-const OVERRIDES = {}
+const OVERRIDES = { './endpoint': '1.25 kB' }
+// Peer dependencies are the app's own copy, so they don't count against a budget.
+const PEERS = Object.keys(pkg.peerDependencies || {})
 
 // Resolve the ESM entry file for an exports condition (string, or an object
 // with a string `import`, or a nested `import.default`).
@@ -29,5 +31,5 @@ module.exports = Object.entries(pkg.exports || {})
 		name: `${pkg.name}${sub.slice(1)}`,
 		path: file.replace(/^\.\//, ''),
 		limit: OVERRIDES[sub] || DEFAULT_LIMIT,
-		ignore: NODE_BUILTINS,
+		ignore: [...NODE_BUILTINS, ...PEERS],
 	}))

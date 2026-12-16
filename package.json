@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@11.17.0",
   "license": "MIT",
-  "keywords": ["ai", "llm", "typescript", "streaming", "tool-calls", "common"],
+  "keywords": ["ai", "llm", "typescript", "common"],
   "author": "Richard Torcato",
   "repository": {
     "type": "git",
@@ -43,6 +43,9 @@
       "types": "./dist/endpoint/index.d.ts"
     }
   },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@changesets/cli": "^3.1.0",
@@ -61,7 +64,8 @@
     "knip": "^6.50.0",
     "size-limit": "^14.3.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "config": {
     "commitizen": {

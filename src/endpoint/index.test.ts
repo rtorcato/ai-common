@@ -1,8 +1,106 @@
 import { describe, expect, it } from 'vitest'
-import { placeholder } from './index'
+import {
+	checkEndpoint,
+	destinationOf,
+	isBlockedIp,
+	keyHint,
+	needsKey,
+	PROVIDER_KINDS,
+	ProviderConfigSchema,
+} from './index'
 
-describe('endpoint stub', () => {
-	it('returns the package name', () => {
-		expect(placeholder()).toBe('ai-common')
+describe('isBlockedIp', () => {
+	it.each([
+		'169.254.169.254',
+		'169.254.0.1',
+		'100.100.100.200',
+		'192.0.0.192',
+		'0.0.0.0',
+		'fe80::1',
+		'fd00:ec2::254',
+		'::ffff:169.254.169.254',
+		'::ffff:a9fe:a9fe',
+		'ff02::1',
+		'::',
+	])('blocks %s', (ip) => expect(isBlockedIp(ip)).toBe(true))
+	it.each(['127.0.0.1', '::1', '192.168.1.20', '10.0.0.5', '93.184.216.34', '2606:4700::1111'])(
+		'allows %s (a local Ollama or a public host)',
+		(ip) => expect(isBlockedIp(ip)).toBe(false)
+	)
+})
+
+describe('checkEndpoint', () => {
+	it('pins Anthropic and OpenAI to their fixed URLs whatever is typed', () => {
+		expect(checkEndpoint('anthropic', 'https://evil.example')).toEqual({
+			ok: true,
+			url: 'https://api.anthropic.com',
+		})
+		expect(checkEndpoint('openai', null)).toEqual({ ok: true, url: 'https://api.openai.com' })
+	})
+	it('needs https for a compatible endpoint, but lets Ollama use http', () => {
+		expect(checkEndpoint('compatible', 'http://api.example.com/v1').ok).toBe(false)
+		expect(checkEndpoint('compatible', 'https://api.example.com/v1/')).toEqual({
+			ok: true,
+			url: 'https://api.example.com/v1',
+		})
+		expect(checkEndpoint('ollama', 'http://localhost:11434')).toEqual({
+			ok: true,
+			url: 'http://localhost:11434',
+		})
+	})
+	it('refuses metadata and link-local hosts, credentials, queries and other schemes', () => {
+		for (const u of [
+			'https://169.254.169.254/latest',
+			'http://169.254.169.254',
+			'https://metadata.google.internal',
+			'https://[fe80::1]/',
+			'https://user:pw@api.example.com',
+			'https://api.example.com/?x=1',
+			'https://api.example.com/#x',
+			'ftp://api.example.com',
+			'not a url',
+			'',
+		]) {
+			expect(checkEndpoint('compatible', u).ok, u).toBe(false)
+			expect(checkEndpoint('ollama', u).ok, u).toBe(false)
+		}
+	})
+})
+
+describe('keyHint', () => {
+	it('keeps at most 4 characters of a key', () => {
+		expect(keyHint('sk-ant-abcdef1234 ')).toBe('1234')
+		expect(keyHint('ab')).toBe('ab')
+	})
+})
+
+describe('destinationOf', () => {
+	it('says where the prompt goes', () => {
+		expect(destinationOf('ollama', 'http://localhost:11434')).toBe('stays on this server')
+		expect(destinationOf('anthropic', null)).toBe('goes to Anthropic')
+		expect(destinationOf('compatible', 'https://api.example.com/v1')).toBe(
+			'goes to api.example.com'
+		)
+		expect(destinationOf('compatible', null)).toBe('goes to your endpoint')
+	})
+})
+
+describe('needsKey', () => {
+	it('is false only for Ollama', () => {
+		expect(PROVIDER_KINDS.filter((k) => !needsKey(k))).toEqual(['ollama'])
+	})
+})
+
+describe('ProviderConfigSchema', () => {
+	it('trims, and defaults the base URL to null', () => {
+		expect(ProviderConfigSchema.parse({ kind: 'openai', model: ' m ' })).toEqual({
+			kind: 'openai',
+			baseUrl: null,
+			model: 'm',
+		})
+	})
+	it('refuses an unknown kind and an empty model', () => {
+		expect(ProviderConfigSchema.safeParse({ kind: 'x', model: 'm' }).success).toBe(false)
+		expect(ProviderConfigSchema.safeParse({ kind: 'openai', model: ' ' }).success).toBe(false)
 	})
 })

@@ -1,16 +1,263 @@
+// Rules for which model provider endpoints an app may use. Extracted from buzz-dashboard.
+// No network, no secrets and no `node:` imports, so client components can import it.
+import { z } from 'zod'
+
 /**
- * Stub for the `endpoint` subpath. It exists so the scaffold has one real export to build, test and
- * size-check. The first real module (provider endpoint helpers, see ROADMAP.md) replaces it.
+ * The supported provider kinds.
  *
  * @example
  * ```typescript
- * import { placeholder } from '@rtorcato/ai-common/endpoint'
+ * import { PROVIDER_KINDS } from '@rtorcato/ai-common/endpoint'
  *
- * placeholder() // 'ai-common'
+ * PROVIDER_KINDS // ['anthropic', 'openai', 'ollama', 'compatible']
+ * ```
+ */
+export const PROVIDER_KINDS = ['anthropic', 'openai', 'ollama', 'compatible'] as const
+
+/**
+ * One of {@link PROVIDER_KINDS}.
+ *
+ * @example
+ * ```typescript
+ * import type { ProviderKind } from '@rtorcato/ai-common/endpoint'
+ *
+ * const kind: ProviderKind = 'ollama'
+ * ```
+ */
+export type ProviderKind = (typeof PROVIDER_KINDS)[number]
+
+/**
+ * A display name for each provider kind.
+ *
+ * @example
+ * ```typescript
+ * import { KIND_LABEL } from '@rtorcato/ai-common/endpoint'
+ *
+ * KIND_LABEL.compatible // 'OpenAI-compatible'
+ * ```
+ */
+export const KIND_LABEL: Record<ProviderKind, string> = {
+	anthropic: 'Anthropic',
+	openai: 'OpenAI',
+	ollama: 'Ollama',
+	compatible: 'OpenAI-compatible',
+}
+
+/**
+ * Anthropic and OpenAI go to a fixed base URL; a user can't point them elsewhere.
+ *
+ * @example
+ * ```typescript
+ * import { FIXED_URL } from '@rtorcato/ai-common/endpoint'
+ *
+ * FIXED_URL.anthropic // 'https://api.anthropic.com'
+ * FIXED_URL.ollama // undefined
+ * ```
+ */
+export const FIXED_URL: Partial<Record<ProviderKind, string>> = {
+	anthropic: 'https://api.anthropic.com',
+	openai: 'https://api.openai.com',
+}
+
+/**
+ * The shape of a provider configuration. It validates types and lengths only: run `baseUrl`
+ * through {@link checkEndpoint} before connecting to it.
+ *
+ * @example
+ * ```typescript
+ * import { ProviderConfigSchema } from '@rtorcato/ai-common/endpoint'
+ *
+ * ProviderConfigSchema.parse({ kind: 'anthropic', model: 'my-model' })
+ * // { kind: 'anthropic', baseUrl: null, model: 'my-model' }
+ * ```
+ */
+export const ProviderConfigSchema = z.object({
+	kind: z.enum(PROVIDER_KINDS),
+	baseUrl: z.string().trim().max(500).nullable().default(null),
+	model: z.string().trim().min(1).max(200),
+})
+
+/**
+ * A provider configuration accepted by {@link ProviderConfigSchema}.
+ *
+ * @example
+ * ```typescript
+ * import type { ProviderConfig } from '@rtorcato/ai-common/endpoint'
+ *
+ * const config: ProviderConfig = { kind: 'ollama', baseUrl: 'http://localhost:11434', model: 'm' }
+ * ```
+ */
+export type ProviderConfig = z.infer<typeof ProviderConfigSchema>
+
+/**
+ * Whether a provider kind needs an API key. A local Ollama does not.
+ *
+ * @example
+ * ```typescript
+ * import { needsKey } from '@rtorcato/ai-common/endpoint'
+ *
+ * needsKey('openai') // true
+ * needsKey('ollama') // false
  * ```
  *
- * @returns The package name.
+ * @param kind - The provider kind.
+ * @returns `true` if requests need a key.
  */
-export function placeholder(): string {
-	return 'ai-common'
+export function needsKey(kind: ProviderKind): boolean {
+	return kind !== 'ollama'
+}
+
+/**
+ * The last (at most) 4 characters of a key, safe to show a user. A key of 4 characters or fewer
+ * comes back whole.
+ *
+ * @example
+ * ```typescript
+ * import { keyHint } from '@rtorcato/ai-common/endpoint'
+ *
+ * keyHint('sk-ant-abcdef1234') // '1234'
+ * ```
+ *
+ * @param key - The API key.
+ * @returns The end of the trimmed key.
+ */
+export function keyHint(key: string): string {
+	return key.trim().slice(-4)
+}
+
+/**
+ * Where the prompt goes, in words. A local model stays on the server's side.
+ *
+ * @example
+ * ```typescript
+ * import { destinationOf } from '@rtorcato/ai-common/endpoint'
+ *
+ * destinationOf('compatible', 'https://api.example.com/v1') // 'goes to api.example.com'
+ * destinationOf('ollama', 'http://localhost:11434') // 'stays on this server'
+ * ```
+ *
+ * @param kind - The provider kind.
+ * @param baseUrl - The configured endpoint; only read for `compatible`.
+ * @returns A short phrase to show before anything is sent.
+ */
+export function destinationOf(kind: ProviderKind, baseUrl: string | null): string {
+	if (kind === 'ollama') return 'stays on this server'
+	if (kind === 'compatible') {
+		try {
+			return `goes to ${new URL(baseUrl ?? '').host}`
+		} catch {
+			return 'goes to your endpoint'
+		}
+	}
+	return `goes to ${KIND_LABEL[kind]}`
+}
+
+// Not node:net: client components import this file, and a browser bundle can't take Node built-ins.
+const V4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/
+const isIP = (s: string): 0 | 4 | 6 =>
+	V4.test(s) ? 4 : s.includes(':') && /^[0-9a-f:.]+$/i.test(s) ? 6 : 0
+
+/**
+ * Whether an IP address is link-local, cloud metadata, multicast or unspecified, which a custom
+ * endpoint may never reach. Loopback and private ranges are allowed, for a local Ollama. Anything
+ * that is not an IP address is blocked.
+ *
+ * @example
+ * ```typescript
+ * import { isBlockedIp } from '@rtorcato/ai-common/endpoint'
+ *
+ * isBlockedIp('169.254.169.254') // true
+ * isBlockedIp('192.168.1.20') // false
+ * ```
+ *
+ * @param ip - An IPv4 or IPv6 address, with or without brackets.
+ * @returns `true` if the address must not be connected to.
+ */
+export function isBlockedIp(ip: string): boolean {
+	let a = ip.toLowerCase().replace(/^\[|\]$/g, '')
+	const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(a)
+	if (mapped?.[1]) a = mapped[1]
+	// ::ffff:a9fe:a9fe style, the hex form of a mapped IPv4.
+	const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(a)
+	if (hex?.[1] && hex[2]) {
+		const hi = Number.parseInt(hex[1], 16)
+		const lo = Number.parseInt(hex[2], 16)
+		a = `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`
+	}
+	const v = isIP(a)
+	if (v === 4) {
+		const [o1 = 0, o2 = 0] = a.split('.').map(Number)
+		return (
+			o1 === 0 ||
+			(o1 === 169 && o2 === 254) ||
+			a === '100.100.100.200' ||
+			a === '192.0.0.192' ||
+			o1 >= 224
+		)
+	}
+	if (v === 6) {
+		return a === '::' || /^fe[89ab]/.test(a) || a.startsWith('ff') || a === 'fd00:ec2::254'
+	}
+	return true
+}
+
+const METADATA_HOSTS = new Set(['metadata.google.internal', 'metadata', 'instance-data'])
+
+/**
+ * The result of {@link checkEndpoint}: the normalised URL, or why it was refused.
+ *
+ * @example
+ * ```typescript
+ * import { checkEndpoint, type EndpointCheck } from '@rtorcato/ai-common/endpoint'
+ *
+ * const result: EndpointCheck = checkEndpoint('openai', null)
+ * ```
+ */
+export type EndpointCheck = { ok: true; url: string } | { ok: false; reason: string }
+
+/**
+ * The base URL a provider may use. Anthropic and OpenAI get their fixed URL; a `compatible`
+ * endpoint must be https; Ollama may be http. Userinfo, query and fragment are refused, and a
+ * literal blocked IP or metadata name fails here.
+ *
+ * This checks the text of the URL only. A name that *resolves* to a blocked address has to be
+ * caught at connect time, by checking the resolved address with {@link isBlockedIp}.
+ *
+ * @example
+ * ```typescript
+ * import { checkEndpoint } from '@rtorcato/ai-common/endpoint'
+ *
+ * checkEndpoint('compatible', 'https://api.example.com/v1/')
+ * // { ok: true, url: 'https://api.example.com/v1' }
+ * checkEndpoint('compatible', 'http://api.example.com')
+ * // { ok: false, reason: 'Use an https URL.' }
+ * ```
+ *
+ * @param kind - The provider kind.
+ * @param raw - The URL a user typed; ignored for Anthropic and OpenAI.
+ * @returns The URL to use, or the reason to show the user.
+ */
+export function checkEndpoint(kind: ProviderKind, raw: string | null | undefined): EndpointCheck {
+	const fixed = FIXED_URL[kind]
+	if (fixed) return { ok: true, url: fixed }
+	let u: URL
+	try {
+		u = new URL((raw ?? '').trim())
+	} catch {
+		return { ok: false, reason: 'Enter the endpoint as a full URL.' }
+	}
+	if (u.protocol !== 'https:' && !(kind === 'ollama' && u.protocol === 'http:')) {
+		return {
+			ok: false,
+			reason: kind === 'ollama' ? 'Use an http or https URL.' : 'Use an https URL.',
+		}
+	}
+	if (u.username || u.password || u.search || u.hash) {
+		return { ok: false, reason: 'Leave credentials, query and fragment out of the URL.' }
+	}
+	const host = u.hostname.replace(/^\[|\]$/g, '').toLowerCase()
+	if (METADATA_HOSTS.has(host) || (isIP(host) && isBlockedIp(host))) {
+		return { ok: false, reason: 'That address is not allowed.' }
+	}
+	return { ok: true, url: `${u.origin}${u.pathname.replace(/\/+$/, '')}` }
 }
