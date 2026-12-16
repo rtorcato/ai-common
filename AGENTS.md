@@ -2,7 +2,7 @@
 
 `@rtorcato/ai-common` is a TypeScript building-blocks library for AI apps. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common), ESM-only for Node.js >= 24, with one subpath export per concern and no package root export.
 
-> **Status: scaffold.** The package ships a single `./endpoint` subpath, a stub, so the toolchain has something to build and test. Nothing is published yet.
+> **Status: early.** The package ships one subpath, `./endpoint`. Nothing is published yet. `zod` (v4) is a peer dependency: install it alongside.
 
 ## Rules
 
@@ -10,9 +10,9 @@
 
    ```ts
    // ✅ do
-   import { placeholder } from '@rtorcato/ai-common/endpoint'
+   import { checkEndpoint } from '@rtorcato/ai-common/endpoint'
    // ❌ don't — there is no root export; this throws at resolve time
-   import { placeholder } from '@rtorcato/ai-common'
+   import { checkEndpoint } from '@rtorcato/ai-common'
    ```
 
 2. **ESM only.** Load it with `import` (or a dynamic `import()` from CommonJS). `require('@rtorcato/ai-common/<module>')` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
@@ -25,15 +25,16 @@
 
 Import from `@rtorcato/ai-common/<module>`.
 
+`endpoint` is safe in the browser. `checkEndpoint` checks the URL text only: whatever opens the connection must also run `isBlockedIp` on the resolved address.
+
 | Module | Exports |
 |---|---|
-| endpoint | placeholder (a stub; replaced by the real endpoint helpers) |
+| endpoint | PROVIDER_KINDS, ProviderKind, KIND_LABEL, FIXED_URL, ProviderConfigSchema, ProviderConfig, needsKey, keyHint, destinationOf, isBlockedIp, checkEndpoint, EndpointCheck |
 
 ### Planned (not available, do not import)
 
 | Module | Issue | What it is for |
 |---|---|---|
-| endpoint | [#4](https://github.com/rtorcato/ai-common/issues/4) | Provider endpoint rules, safe in the browser |
 | net | [#5](https://github.com/rtorcato/ai-common/issues/5) | SSRF-safe `fetch`, Node.js only |
 | providers | [#6](https://github.com/rtorcato/ai-common/issues/6) | AI SDK model factory and model listing |
 | redact | [#7](https://github.com/rtorcato/ai-common/issues/7) (optional) | Secret redaction for text sent to a provider |

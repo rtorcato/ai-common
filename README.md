@@ -14,7 +14,7 @@
 
 TypeScript building blocks for AI apps. The first planned modules cover calling a model provider safely: endpoint rules, SSRF-safe fetch, a model factory and secret redaction. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common).
 
-> **Status: scaffold.** The repo is set up (tooling, CI, agent files) but ships no feature code yet, and nothing is published to npm. The package contains a single `./endpoint` subpath, a stub the first real module will replace. The planned modules are listed [below](#modules).
+> **Status: early.** One module, `endpoint`, is in the repo. Nothing is published to npm yet. The planned modules are listed [below](#modules).
 
 ## Features
 
@@ -28,22 +28,27 @@ TypeScript building blocks for AI apps. The first planned modules cover calling 
 Not published yet. Once it is:
 
 ```bash
-npm install @rtorcato/ai-common
+npm install @rtorcato/ai-common zod
 ```
+
+`zod` (v4) is a peer dependency, so the app's own copy is used.
 
 Always import from a subpath. The root has no export, so `import ... from '@rtorcato/ai-common'` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 ```ts
-import { placeholder } from '@rtorcato/ai-common/endpoint'
+import { checkEndpoint } from '@rtorcato/ai-common/endpoint'
+
+checkEndpoint('compatible', 'https://api.example.com/v1/')
+// { ok: true, url: 'https://api.example.com/v1' }
 ```
 
 ## Modules
 
-Only the `endpoint` stub exists today. It exports `placeholder`, which the real endpoint rules will replace. Everything below is planned and not yet usable.
+`endpoint` is available. The rest are planned and not yet usable.
 
 | Module | Status | What it is for |
 |---|---|---|
-| `endpoint` | Planned ([#4](https://github.com/rtorcato/ai-common/issues/4)) | Rules for which provider endpoints are allowed. No `node:` imports, so it is safe in the browser |
+| `endpoint` | Available | Rules for which provider endpoints are allowed. No `node:` imports, so it is safe in the browser |
 | `net` | Planned ([#5](https://github.com/rtorcato/ai-common/issues/5)) | SSRF-safe `fetch` for Node.js: refuses redirects and blocked addresses |
 | `providers` | Planned ([#6](https://github.com/rtorcato/ai-common/issues/6)) | AI SDK model factory and model listing, with the `fetch` passed in by the caller |
 | `redact` | Planned, optional ([#7](https://github.com/rtorcato/ai-common/issues/7)) | Strips token-shaped strings from text before it is sent to a provider |

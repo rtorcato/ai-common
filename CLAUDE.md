@@ -32,8 +32,6 @@ One folder per module under `src/<name>/` with an `index.ts` and an `index.test.
 
 `build.mjs` builds every `src/*/index.ts` into `dist/<name>/index.js`, and `.size-limit.cjs` gives each subpath a size budget automatically.
 
-`src/endpoint/` is a stub (one trivial function plus its test) so the toolchain has something to build. The first real module lands there, replacing the stub, so nothing needs renaming.
-
 ## Commits & PRs
 
 - Conventional commits are **required**. Run `pnpm commit` for a guided prompt (commitizen).
