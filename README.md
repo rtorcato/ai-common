@@ -16,6 +16,8 @@ TypeScript building blocks for AI apps. The first planned modules cover calling 
 
 > **Status: early.** One module, `endpoint`, is in the repo. Nothing is published to npm yet. The planned modules are listed [below](#modules).
 
+**Docs:** https://docs.torcato.dev/ai-common/
+
 ## Features
 
 - **Tree-shakeable**: import only what you need via subpath exports

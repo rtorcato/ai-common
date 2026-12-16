@@ -1,0 +1,67 @@
+---
+title: ai-common
+sidebar_label: Overview
+description: TypeScript building blocks for AI apps, starting with the rules for which provider endpoints an app may use.
+slug: /
+---
+
+import SitePills from '@site/src/components/SitePills'
+import Install from '@site/src/components/Install'
+import FeatureGrid, { FeatureCard } from '@rtorcato/shared-docs/components/FeatureGrid'
+import NextSteps from '@rtorcato/shared-docs/components/NextSteps'
+
+<p className="aic-eyebrow">TypeScript · pre-1.0</p>
+
+# ai-<span className="aic-accent">common</span>
+
+TypeScript building blocks for AI apps, starting with the rules for which model
+provider endpoints an app may use. The AI counterpart to
+[js-common](https://docs.torcato.dev/js-common/).
+
+<SitePills />
+
+<FeatureGrid>
+  <FeatureCard icon="plug" title="Four provider kinds">
+    Anthropic, OpenAI, Ollama and OpenAI-compatible, with a zod schema for the configuration.
+  </FeatureCard>
+  <FeatureCard icon="shield" title="Endpoint rules">
+    Custom endpoints need https (Ollama may use http), and link-local and cloud metadata hosts are refused.
+  </FeatureCard>
+  <FeatureCard icon="globe" title="Safe in the browser">
+    No `node:` imports and no network calls, so client components can import the same rules as the server.
+  </FeatureCard>
+  <FeatureCard icon="layers" title="More on the roadmap">
+    An SSRF-safe `fetch`, a model factory and secret redaction are planned, and not in the package yet.
+  </FeatureCard>
+</FeatureGrid>
+
+:::info Pre-1.0
+The API can change between minor versions until 1.0. See the [roadmap](https://github.com/rtorcato/ai-common/blob/main/ROADMAP.md) for what is planned.
+:::
+
+## Install
+
+<Install />
+
+Always import from a subpath such as `/endpoint`. The package root has no export.
+
+## Quick example
+
+```ts title="settings.ts"
+import { checkEndpoint, destinationOf } from '@rtorcato/ai-common/endpoint'
+
+// highlight-next-line
+const result = checkEndpoint('compatible', 'https://api.example.com/v1/')
+if (result.ok) {
+  destinationOf('compatible', result.url) // 'goes to api.example.com'
+}
+```
+
+## Next steps
+
+<NextSteps
+  items={[
+    { to: '/installation', title: 'Installation', description: 'Requirements and how to import.', icon: 'package' },
+    { to: '/api/endpoint', title: 'API reference', description: 'Every export, with examples.', icon: 'book' },
+  ]}
+/>

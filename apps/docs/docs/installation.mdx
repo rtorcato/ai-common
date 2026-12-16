@@ -1,0 +1,29 @@
+---
+title: Installation
+description: Requirements, install commands and how to import from a subpath.
+---
+
+import Install from '@site/src/components/Install'
+
+# Installation
+
+<Install />
+
+`zod` (v4) is a peer dependency, so the app's own copy is used.
+
+## Requirements
+
+- Node.js 24 or later. The `endpoint` module also runs in the browser.
+- ESM. There is no CommonJS build, so `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+
+## Import from a subpath
+
+Every module is its own subpath, and the package root has no export:
+
+```ts
+// ✅ do
+import { checkEndpoint } from '@rtorcato/ai-common/endpoint'
+
+// ❌ fails at resolve time with ERR_PACKAGE_PATH_NOT_EXPORTED
+import { checkEndpoint } from '@rtorcato/ai-common'
+```
