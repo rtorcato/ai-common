@@ -14,11 +14,11 @@ import { type ReactElement, useEffect, useRef } from 'react'
  * swizzle, so each link tap clicks `.navbar-sidebar__close` on the next tick.
  */
 const ITEMS: Array<{ label: string; to?: string; href?: string }> = [
-	{ label: 'Docs', to: '/' },
-	{ label: 'Installation', to: '/installation' },
-	{ label: 'Quick start', to: '/quick-start' },
-	{ label: 'API', to: '/api/endpoint' },
-	{ label: 'Changelog', to: '/changelog' },
+	{ label: 'Docs', to: '/docs/' },
+	{ label: 'Installation', to: '/docs/installation' },
+	{ label: 'Quick start', to: '/docs/quick-start' },
+	{ label: 'API', to: '/docs/api/endpoint' },
+	{ label: 'Changelog', to: '/docs/changelog' },
 	{ label: 'GitHub', href: 'https://github.com/rtorcato/ai-common' },
 ]
 

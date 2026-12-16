@@ -71,8 +71,8 @@ const config: Config = {
 			{
 				docs: {
 					sidebarPath: './sidebars.ts',
-					// Docs-only site: the overview is the site root.
-					routeBasePath: '/',
+					// The site root is the home page (src/pages/index.tsx).
+					routeBasePath: '/docs',
 					showLastUpdateTime: true,
 					editUrl: `https://github.com/${REPO}/edit/main/apps/docs/`,
 				},
@@ -105,7 +105,7 @@ const config: Config = {
 				hashed: true,
 				indexDocs: true,
 				indexBlog: false,
-				docsRouteBasePath: '/',
+				docsRouteBasePath: '/docs',
 				highlightSearchTermsOnTargetPage: true,
 				searchBarShortcutHint: false,
 			},
@@ -130,19 +130,19 @@ const config: Config = {
 			},
 			items: [
 				{
-					to: '/',
+					to: '/docs/',
 					position: 'left',
 					label: 'Docs',
-					activeBaseRegex: '^/ai-common/(?!api|changelog)',
+					activeBaseRegex: '^/ai-common/docs/(?!api|changelog)',
 				},
-				{ to: `/api/${modules[0]}`, position: 'left', label: 'API', activeBaseRegex: '/api/' },
-				{ to: '/changelog', position: 'left', label: 'Changelog' },
+				{ to: `/docs/api/${modules[0]}`, position: 'left', label: 'API', activeBaseRegex: '/api/' },
+				{ to: '/docs/changelog', position: 'left', label: 'Changelog' },
 				...(PUBLISHED
 					? [
 							{
 								type: 'html' as const,
 								position: 'right' as const,
-								value: versionChip(version, `${BASE_URL}changelog`),
+								value: versionChip(version, `${BASE_URL}docs/changelog`),
 							},
 						]
 					: []),
@@ -156,9 +156,9 @@ const config: Config = {
 				{
 					title: 'Docs',
 					items: [
-						{ label: 'Installation', to: '/installation' },
-						{ label: 'API reference', to: `/api/${modules[0]}` },
-						{ label: 'Changelog', to: '/changelog' },
+						{ label: 'Installation', to: '/docs/installation' },
+						{ label: 'API reference', to: `/docs/api/${modules[0]}` },
+						{ label: 'Changelog', to: '/docs/changelog' },
 					],
 				},
 				{
