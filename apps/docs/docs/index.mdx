@@ -27,11 +27,11 @@ provider endpoints an app may use. The AI counterpart to
   <FeatureCard icon="shield" title="Endpoint rules">
     Custom endpoints need https (Ollama may use http), and link-local and cloud metadata hosts are refused.
   </FeatureCard>
-  <FeatureCard icon="globe" title="Safe in the browser">
-    No `node:` imports and no network calls, so client components can import the same rules as the server.
+  <FeatureCard icon="globe" title="Rules safe in the browser">
+    `endpoint` has no `node:` imports and no network calls, so client components can use the same rules as the server.
   </FeatureCard>
-  <FeatureCard icon="layers" title="More on the roadmap">
-    An SSRF-safe `fetch`, a model factory and secret redaction are planned, and not in the package yet.
+  <FeatureCard icon="layers" title="SSRF-safe fetch">
+    `net` (Node.js) checks every resolved address and refuses redirects. A model factory and secret redaction are planned.
   </FeatureCard>
 </FeatureGrid>
 

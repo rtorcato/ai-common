@@ -13,8 +13,9 @@ Only the repository owner closes a milestone. Closing one releases nothing; a re
 - [ ] [#2](https://github.com/rtorcato/ai-common/issues/2) Inventory the AI plumbing already written in video-ai, design-ai, sound-ai, print3d-ai and buzz-dashboard, and pick the first 2 to 4 modules.
 
 - [x] [#4](https://github.com/rtorcato/ai-common/issues/4) `endpoint`: provider endpoint rules, safe in the browser.
+- [x] [#5](https://github.com/rtorcato/ai-common/issues/5) `net`: SSRF-safe `fetch`, Node.js only.
 
-The inventory (https://github.com/rtorcato/ai-common/issues/2#issuecomment-7624128999) proposes extracting buzz-dashboard's provider policy into `endpoint`, `net`, `providers` and an optional `redact`. The rest are [#5](https://github.com/rtorcato/ai-common/issues/5), [#6](https://github.com/rtorcato/ai-common/issues/6) and [#7](https://github.com/rtorcato/ai-common/issues/7).
+The inventory (https://github.com/rtorcato/ai-common/issues/2#issuecomment-7624128999) proposes extracting buzz-dashboard's provider policy into `endpoint`, `net`, `providers` and an optional `redact`. The rest are [#6](https://github.com/rtorcato/ai-common/issues/6) and [#7](https://github.com/rtorcato/ai-common/issues/7).
 
 ## Later
 

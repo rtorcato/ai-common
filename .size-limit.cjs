@@ -8,7 +8,7 @@ const NODE_BUILTINS = builtinModules.flatMap((m) => [m, `node:${m}`])
 // new module is covered the moment it lands in `exports`.
 // ponytail: one shared default; a bigger module gets an override.
 const DEFAULT_LIMIT = '500 B'
-const OVERRIDES = { './endpoint': '1.25 kB' }
+const OVERRIDES = { './endpoint': '1.25 kB', './net': '1.6 kB' }
 // Peer dependencies are the app's own copy, so they don't count against a budget.
 const PEERS = Object.keys(pkg.peerDependencies || {})
 

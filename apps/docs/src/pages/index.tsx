@@ -51,11 +51,15 @@ const PACKAGES = [
 		desc: 'Rules for which provider endpoints are allowed.',
 		fns: ['checkEndpoint', 'destinationOf', 'isBlockedIp', 'needsKey'],
 	},
+	{
+		name: 'net',
+		desc: 'SSRF-safe fetch for Node.js: refuses redirects and blocked addresses.',
+		fns: ['fetchFor', 'pinnedFetch', 'fixedFetch', 'checkedAddress'],
+	},
 ]
 
 // Not in the package yet. Move each one to PACKAGES when it ships.
 const PLANNED = [
-	{ name: 'net', desc: 'SSRF-safe fetch: refuses redirects and blocked addresses.', issue: 5 },
 	{ name: 'providers', desc: 'A model factory and model listing.', issue: 6 },
 	{ name: 'redact', desc: 'Strips token-shaped strings before text is sent.', issue: 7 },
 ]
@@ -179,9 +183,9 @@ export default function Home(): ReactElement {
 							Custom endpoints need https (Ollama may use http), and link-local and cloud metadata
 							hosts are refused.
 						</FeatureCard>
-						<FeatureCard icon="globe" title="Safe in the browser">
-							No <code>node:</code> imports and no network calls, so client components can import
-							the same rules as the server.
+						<FeatureCard icon="globe" title="Rules safe in the browser">
+							<code>endpoint</code> has no <code>node:</code> imports and no network calls, so
+							client components can use the same rules as the server.
 						</FeatureCard>
 						<FeatureCard icon="package" title="Import only what you use">
 							Every module is its own subpath and tree-shakeable. ESM only, Node 24 or later.

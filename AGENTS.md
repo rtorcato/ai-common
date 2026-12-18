@@ -2,7 +2,7 @@
 
 `@rtorcato/ai-common` is a TypeScript building-blocks library for AI apps. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common), ESM-only for Node.js >= 24, with one subpath export per concern and no package root export.
 
-> **Status: early.** The package ships one subpath, `./endpoint`. Nothing is published yet. `zod` (v4) is a peer dependency: install it alongside.
+> **Status: early.** The package ships two subpaths, `./endpoint` and `./net`. Nothing is published yet. `zod` (v4) is a peer dependency: install it alongside.
 
 ## Rules
 
@@ -25,17 +25,17 @@
 
 Import from `@rtorcato/ai-common/<module>`.
 
-`endpoint` is safe in the browser. `checkEndpoint` checks the URL text only: whatever opens the connection must also run `isBlockedIp` on the resolved address.
+`endpoint` is safe in the browser; `net` is Node.js only. `checkEndpoint` checks the URL text only, so connect with `fetchFor(kind)` from `net`, which checks the resolved address. Don't write your own.
 
 | Module | Exports |
 |---|---|
 | endpoint | PROVIDER_KINDS, ProviderKind, KIND_LABEL, FIXED_URL, ProviderConfigSchema, ProviderConfig, needsKey, keyHint, destinationOf, isBlockedIp, checkEndpoint, EndpointCheck |
+| net | AiNetError, fixedFetch, pinnedFetch, checkedAddress, fetchFor |
 
 ### Planned (not available, do not import)
 
 | Module | Issue | What it is for |
 |---|---|---|
-| net | [#5](https://github.com/rtorcato/ai-common/issues/5) | SSRF-safe `fetch`, Node.js only |
 | providers | [#6](https://github.com/rtorcato/ai-common/issues/6) | AI SDK model factory and model listing |
 | redact | [#7](https://github.com/rtorcato/ai-common/issues/7) (optional) | Secret redaction for text sent to a provider |
 
