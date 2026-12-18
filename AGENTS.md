@@ -2,7 +2,7 @@
 
 `@rtorcato/ai-common` is a TypeScript building-blocks library for AI apps. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common), ESM-only for Node.js >= 24, with one subpath export per concern and no package root export.
 
-> **Status: early.** The package ships two subpaths, `./endpoint` and `./net`. Nothing is published yet. `zod` (v4) is a peer dependency: install it alongside.
+> **Status: early.** The package ships three subpaths, `./endpoint`, `./net` and `./providers`. Nothing is published yet. `zod` (v4) and `ai` (v7) are peer dependencies: install them alongside. `providers` also needs `@ai-sdk/anthropic` and `@ai-sdk/openai`.
 
 ## Rules
 
@@ -31,12 +31,12 @@ Import from `@rtorcato/ai-common/<module>`.
 |---|---|
 | endpoint | PROVIDER_KINDS, ProviderKind, KIND_LABEL, FIXED_URL, ProviderConfigSchema, ProviderConfig, needsKey, keyHint, destinationOf, isBlockedIp, checkEndpoint, EndpointCheck |
 | net | AiNetError, fixedFetch, pinnedFetch, checkedAddress, fetchFor |
+| providers | languageModel, listModels, providerErrorMessage, ProviderResult |
 
 ### Planned (not available, do not import)
 
 | Module | Issue | What it is for |
 |---|---|---|
-| providers | [#6](https://github.com/rtorcato/ai-common/issues/6) | AI SDK model factory and model listing |
 | redact | [#7](https://github.com/rtorcato/ai-common/issues/7) (optional) | Secret redaction for text sent to a provider |
 
 ## Working in this repo

@@ -14,8 +14,9 @@ Only the repository owner closes a milestone. Closing one releases nothing; a re
 
 - [x] [#4](https://github.com/rtorcato/ai-common/issues/4) `endpoint`: provider endpoint rules, safe in the browser.
 - [x] [#5](https://github.com/rtorcato/ai-common/issues/5) `net`: SSRF-safe `fetch`, Node.js only.
+- [x] [#6](https://github.com/rtorcato/ai-common/issues/6) `providers`: AI SDK model factory and model listing.
 
-The inventory (https://github.com/rtorcato/ai-common/issues/2#issuecomment-7624128999) proposes extracting buzz-dashboard's provider policy into `endpoint`, `net`, `providers` and an optional `redact`. The rest are [#6](https://github.com/rtorcato/ai-common/issues/6) and [#7](https://github.com/rtorcato/ai-common/issues/7).
+The inventory (https://github.com/rtorcato/ai-common/issues/2#issuecomment-7624128999) proposes extracting buzz-dashboard's provider policy into `endpoint`, `net`, `providers` and an optional `redact`. The last is [#7](https://github.com/rtorcato/ai-common/issues/7).
 
 ## Later
 

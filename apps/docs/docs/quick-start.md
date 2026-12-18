@@ -36,8 +36,14 @@ address the name resolves to, connects to one it checked, and refuses redirects.
 
 ```ts
 import { fetchFor } from '@rtorcato/ai-common/net'
+import { languageModel, listModels } from '@rtorcato/ai-common/providers'
+import { generateText } from 'ai'
 
-const res = await fetchFor(config.kind)(`${endpoint.url}/api/tags`, {
-  signal: AbortSignal.timeout(5000),
-})
+const fetch = fetchFor(config.kind)
+
+const models = await listModels(config, null, { fetch })
+if (!models.ok) throw new Error(models.error)
+
+const model = languageModel(config, null, { fetch })
+const { text } = await generateText({ model, prompt: 'Hello' })
 ```

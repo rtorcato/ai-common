@@ -22,7 +22,10 @@ import { isBlockedIp, type ProviderKind } from '../endpoint/index.js'
  * }
  * ```
  */
-export class AiNetError extends Error {}
+export class AiNetError extends Error {
+	// `providers` recognises these by name, without importing this Node-only module.
+	override name = 'AiNetError'
+}
 
 /**
  * `fetch` for the fixed Anthropic and OpenAI URLs: redirects are refused. It does not check the
