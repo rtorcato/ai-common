@@ -56,11 +56,15 @@ const PACKAGES = [
 		desc: 'SSRF-safe fetch for Node.js: refuses redirects and blocked addresses.',
 		fns: ['fetchFor', 'pinnedFetch', 'fixedFetch', 'checkedAddress'],
 	},
+	{
+		name: 'providers',
+		desc: 'An AI SDK model factory and model listing.',
+		fns: ['languageModel', 'listModels', 'providerErrorMessage'],
+	},
 ]
 
 // Not in the package yet. Move each one to PACKAGES when it ships.
 const PLANNED = [
-	{ name: 'providers', desc: 'A model factory and model listing.', issue: 6 },
 	{ name: 'redact', desc: 'Strips token-shaped strings before text is sent.', issue: 7 },
 ]
 

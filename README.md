@@ -14,7 +14,7 @@
 
 TypeScript building blocks for AI apps. The first planned modules cover calling a model provider safely: endpoint rules, SSRF-safe fetch, a model factory and secret redaction. It is the AI counterpart to [`@rtorcato/js-common`](https://github.com/rtorcato/js-common).
 
-> **Status: early.** Two modules, `endpoint` and `net`, are in the repo. Nothing is published to npm yet. The planned modules are listed [below](#modules).
+> **Status: early.** Three modules, `endpoint`, `net` and `providers`, are in the repo. Nothing is published to npm yet. The planned modules are listed [below](#modules).
 
 **Docs:** https://docs.torcato.dev/ai-common/
 
@@ -33,7 +33,11 @@ Not published yet. Once it is:
 npm install @rtorcato/ai-common zod
 ```
 
-`zod` (v4) is a peer dependency, so the app's own copy is used.
+`zod` (v4) and `ai` (v7) are peer dependencies, so the app's own copies are used. The `providers` module also needs the two provider packages:
+
+```bash
+npm install ai @ai-sdk/anthropic @ai-sdk/openai
+```
 
 Always import from a subpath. The root has no export, so `import ... from '@rtorcato/ai-common'` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
@@ -46,13 +50,13 @@ checkEndpoint('compatible', 'https://api.example.com/v1/')
 
 ## Modules
 
-`endpoint` and `net` are available. The rest are planned and not yet usable.
+`endpoint`, `net` and `providers` are available. `redact` is planned and not yet usable.
 
 | Module | Status | What it is for |
 |---|---|---|
 | `endpoint` | Available | Rules for which provider endpoints are allowed. No `node:` imports, so it is safe in the browser |
 | `net` | Available | SSRF-safe `fetch` for Node.js: refuses redirects and blocked addresses |
-| `providers` | Planned ([#6](https://github.com/rtorcato/ai-common/issues/6)) | AI SDK model factory and model listing, with the `fetch` passed in by the caller |
+| `providers` | Available | AI SDK model factory and model listing, with the `fetch` passed in by the caller |
 | `redact` | Planned, optional ([#7](https://github.com/rtorcato/ai-common/issues/7)) | Strips token-shaped strings from text before it is sent to a provider |
 
 ## Development

@@ -45,12 +45,29 @@
     "./net": {
       "import": "./dist/net/index.js",
       "types": "./dist/net/index.d.ts"
+    },
+    "./providers": {
+      "import": "./dist/providers/index.js",
+      "types": "./dist/providers/index.d.ts"
     }
   },
   "peerDependencies": {
-    "zod": "^4.0.0"
+    "@ai-sdk/anthropic": "^4.0.0",
+    "@ai-sdk/openai": "^4.0.0",
+    "ai": "^7.0.0",
+    "zod": "^4.1.8"
+  },
+  "peerDependenciesMeta": {
+    "@ai-sdk/anthropic": {
+      "optional": true
+    },
+    "@ai-sdk/openai": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@ai-sdk/anthropic": "^4.0.122",
+    "@ai-sdk/openai": "^4.0.137",
     "@biomejs/biome": "^2.6.9",
     "@changesets/cli": "^3.1.0",
     "@commitlint/cli": "^21.3.0",
@@ -60,6 +77,7 @@
     "@size-limit/preset-small-lib": "^14.3.0",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "ai": "^7.1.9",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "esbuild": "^0.28.2",
