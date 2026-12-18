@@ -176,6 +176,41 @@ describe('listModels', () => {
 	})
 })
 
+describe('a key no header can hold', () => {
+	// A wrapped paste, a CRLF one, a NUL, and characters outside Latin-1.
+	const keys = ['sk-abc\ndef', 'sk-abc\r\ndef', 'sk-abc\0def', 'sk-abc\u2028def', 'sk-abc—def']
+	const kinds = ['anthropic', 'openai', 'ollama', 'compatible'] as const
+
+	it.each(keys)('is refused without being quoted: %j', async (key) => {
+		for (const kind of kinds) {
+			const config = { kind, baseUrl: 'https://x.example', model: 'm' }
+			const { fetch } = fake({})
+			const result = await listModels(config, key, { fetch })
+			expect(result).toEqual({ ok: false, error: expect.stringContaining('line break') })
+			let thrown = ''
+			try {
+				languageModel(config, key, { fetch })
+			} catch (error) {
+				thrown = String(error)
+			}
+			expect(thrown).toContain('line break')
+			expect(`${JSON.stringify(result)}${thrown}`).not.toContain('sk-abc')
+			expect(fetch).not.toHaveBeenCalled()
+		}
+	})
+
+	it('is not confused with a key that only has space around it', async () => {
+		const { fetch, seen } = fake({ data: [] })
+		const config = { kind: 'anthropic', baseUrl: null, model: 'm' } as const
+		expect((await listModels(config, ' sk-abc\n', { fetch })).ok).toBe(true)
+		expect(seen[0]?.headers.get('x-api-key')).toBe('sk-abc')
+		expect(await listModels(config, ' \n', { fetch })).toEqual({
+			ok: false,
+			error: 'Enter the key.',
+		})
+	})
+})
+
 describe('providerErrorMessage', () => {
 	it.each([
 		[401, 'refused the key'],

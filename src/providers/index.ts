@@ -46,6 +46,15 @@ export function providerErrorMessage(status: number): string {
 	return `The provider answered HTTP ${status}.`
 }
 
+const BAD_KEY = 'The key has a line break or another character that a key cannot contain.'
+
+// `Headers` throws on a line break or a non-Latin-1 character and quotes the value, key and all, so
+// every key passes here before it goes into one. `undefined` means the key can't be used.
+function cleanKey(key: string | null): string | null | undefined {
+	const trimmed = key?.trim() || null
+	return trimmed === null || /^[\x20-\x7e]+$/.test(trimmed) ? trimmed : undefined
+}
+
 // The OpenAI-style API root: Ollama and OpenAI take `/v1`, a compatible URL is used as typed.
 const apiRoot = (kind: ProviderKind, url: string) => (kind === 'compatible' ? url : `${url}/v1`)
 
@@ -72,7 +81,8 @@ const apiRoot = (kind: ProviderKind, url: string) => (kind === 'compatible' ? ur
  * @param options - `fetch` makes every request. On a server pass `fetchFor(config.kind)`: it is
  * what keeps a user's URL from reaching a blocked address.
  * @returns A model for `generateText`, `streamText` and the rest.
- * @throws If `checkEndpoint` refuses the URL.
+ * @throws If `checkEndpoint` refuses the URL, or the key holds a character no key can. Neither
+ * message quotes the key.
  */
 export function languageModel(
 	config: ProviderConfig,
@@ -81,16 +91,18 @@ export function languageModel(
 ): LanguageModel {
 	const endpoint = checkEndpoint(config.kind, config.baseUrl)
 	if (!endpoint.ok) throw new Error('The endpoint is not allowed.')
+	const apiKey = cleanKey(key)
+	if (apiKey === undefined) throw new Error(BAD_KEY)
 	// An empty string, not `undefined`, or the SDK would read the server's own key from the env.
 	if (config.kind === 'anthropic') {
 		return createAnthropic({
-			apiKey: key ?? '',
+			apiKey: apiKey ?? '',
 			baseURL: `${FIXED_URL.anthropic}/v1`,
 			fetch: options.fetch,
 		})(config.model)
 	}
 	return createOpenAI({
-		apiKey: key ?? 'none',
+		apiKey: apiKey ?? 'none',
 		baseURL: apiRoot(config.kind, endpoint.url),
 		fetch: options.fetch,
 	}).chat(config.model)
@@ -137,7 +149,9 @@ export async function listModels(
 	const { kind, baseUrl } = config
 	const endpoint = checkEndpoint(kind, baseUrl)
 	if (!endpoint.ok) return { ok: false, error: 'The endpoint is not allowed.' }
-	if (needsKey(kind) && !key) return { ok: false, error: 'Enter the key.' }
+	const apiKey = cleanKey(key)
+	if (apiKey === undefined) return { ok: false, error: BAD_KEY }
+	if (needsKey(kind) && !apiKey) return { ok: false, error: 'Enter the key.' }
 	const { url } = endpoint
 	const path = {
 		anthropic: `${url}/v1/models?limit=100`,
@@ -147,10 +161,10 @@ export async function listModels(
 	}[kind]
 	const headers = new Headers({ accept: 'application/json' })
 	if (kind === 'anthropic') {
-		headers.set('x-api-key', key ?? '')
+		headers.set('x-api-key', apiKey ?? '')
 		headers.set('anthropic-version', '2023-06-01')
-	} else if (key) {
-		headers.set('authorization', `Bearer ${key}`)
+	} else if (apiKey) {
+		headers.set('authorization', `Bearer ${apiKey}`)
 	}
 	try {
 		const res = await options.fetch(path, {
