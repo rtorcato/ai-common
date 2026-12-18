@@ -154,8 +154,39 @@ export function destinationOf(kind: ProviderKind, baseUrl: string | null): strin
 
 // Not node:net: client components import this file, and a browser bundle can't take Node built-ins.
 const V4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/
-const isIP = (s: string): 0 | 4 | 6 =>
-	V4.test(s) ? 4 : s.includes(':') && /^[0-9a-f:.]+$/i.test(s) ? 6 : 0
+
+// The URL parser writes each IPv6 address one way (RFC 5952, an embedded IPv4 as hex) and throws
+// on anything that isn't one, so the checks below only have to match that spelling.
+function canonicalV6(s: string): string | null {
+	// Keeps `]`, `/` and friends away from the parser, which would read past the address.
+	if (!/^[0-9a-f:.]+$/i.test(s)) return null
+	try {
+		return new URL(`http://[${s}]`).hostname.slice(1, -1)
+	} catch {
+		return null
+	}
+}
+
+function isBlockedV4(a: string): boolean {
+	const [o1 = 0, o2 = 0] = a.split('.').map(Number)
+	return (
+		o1 === 0 ||
+		(o1 === 169 && o2 === 254) ||
+		a === '100.100.100.200' ||
+		a === '192.0.0.192' ||
+		o1 >= 224
+	)
+}
+
+// AWS instance metadata and EKS Pod Identity, and GCE metadata.
+const METADATA_V6 = new Set(['fd00:ec2::254', 'fd00:ec2::23', 'fd20:ce::254'])
+
+// A loop, not a `+$` regex: that one takes quadratic time on a long run that isn't at the end.
+function trimEnd(s: string, char: string): string {
+	let end = s.length
+	while (s[end - 1] === char) end--
+	return s.slice(0, end)
+}
 
 /**
  * Whether an IP address is link-local, cloud metadata, multicast or unspecified, which a custom
@@ -174,31 +205,23 @@ const isIP = (s: string): 0 | 4 | 6 =>
  * @returns `true` if the address must not be connected to.
  */
 export function isBlockedIp(ip: string): boolean {
-	let a = ip.toLowerCase().replace(/^\[|\]$/g, '')
-	const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(a)
-	if (mapped?.[1]) a = mapped[1]
-	// ::ffff:a9fe:a9fe style, the hex form of a mapped IPv4.
-	const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(a)
-	if (hex?.[1] && hex[2]) {
-		const hi = Number.parseInt(hex[1], 16)
-		const lo = Number.parseInt(hex[2], 16)
-		a = `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`
+	const a = ip.replace(/^\[|\]$/g, '')
+	if (V4.test(a)) return isBlockedV4(a)
+	const v6 = canonicalV6(a)
+	if (v6 === null) return true
+	const mapped = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6)
+	if (mapped?.[1] && mapped[2]) {
+		const hi = Number.parseInt(mapped[1], 16)
+		const lo = Number.parseInt(mapped[2], 16)
+		return isBlockedV4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`)
 	}
-	const v = isIP(a)
-	if (v === 4) {
-		const [o1 = 0, o2 = 0] = a.split('.').map(Number)
-		return (
-			o1 === 0 ||
-			(o1 === 169 && o2 === 254) ||
-			a === '100.100.100.200' ||
-			a === '192.0.0.192' ||
-			o1 >= 224
-		)
-	}
-	if (v === 6) {
-		return a === '::' || /^fe[89ab]/.test(a) || a.startsWith('ff') || a === 'fd00:ec2::254'
-	}
-	return true
+	// fe80::/10 (link-local) and ff00::/8 (multicast).
+	return (
+		v6 === '::' ||
+		/^fe[89ab][0-9a-f]:/.test(v6) ||
+		/^ff[0-9a-f]{2}:/.test(v6) ||
+		METADATA_V6.has(v6)
+	)
 }
 
 const METADATA_HOSTS = new Set(['metadata.google.internal', 'metadata', 'instance-data'])
@@ -255,9 +278,12 @@ export function checkEndpoint(kind: ProviderKind, raw: string | null | undefined
 	if (u.username || u.password || u.search || u.hash) {
 		return { ok: false, reason: 'Leave credentials, query and fragment out of the URL.' }
 	}
-	const host = u.hostname.replace(/^\[|\]$/g, '').toLowerCase()
-	if (METADATA_HOSTS.has(host) || (isIP(host) && isBlockedIp(host))) {
+	// A trailing dot names the same host. An IPv6 host keeps its brackets; the parser only lets a
+	// valid address through, so anything else here is a name or a dotted IPv4.
+	const host = trimEnd(u.hostname, '.')
+	const literal = host.startsWith('[') || V4.test(host)
+	if (METADATA_HOSTS.has(host) || (literal && isBlockedIp(host))) {
 		return { ok: false, reason: 'That address is not allowed.' }
 	}
-	return { ok: true, url: `${u.origin}${u.pathname.replace(/\/+$/, '')}` }
+	return { ok: true, url: `${u.origin}${trimEnd(u.pathname, '/')}` }
 }

@@ -38,7 +38,9 @@ resolved IP and connect to that same address, without following redirects.
 import { lookup } from 'node:dns/promises'
 import { isBlockedIp } from '@rtorcato/ai-common/endpoint'
 
-const { address } = await lookup(new URL(endpoint.url).hostname)
+// `hostname` keeps the brackets on an IPv6 literal, which `lookup` can't resolve.
+const host = new URL(endpoint.url).hostname.replace(/^\[|\]$/g, '')
+const { address } = await lookup(host)
 if (isBlockedIp(address)) throw new Error('That address is not allowed.')
 // Connect to `address`; a second lookup could return a different one.
 ```
