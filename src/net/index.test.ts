@@ -37,9 +37,17 @@ const server = http.createServer(async (req, res) => {
 	)
 })
 server.on('connection', () => connections++)
-// Answers with a status that `Response` refuses.
+// Writes whatever status line and headers the path asks for, and leaves the socket open.
+const replies: Record<string, string> = {
+	'/999': '999 Nope\r\ncontent-length: 0',
+	'/upgrade': '101 Switching Protocols\r\nconnection: upgrade\r\nupgrade: websocket',
+	'/101': '101 Switching Protocols',
+}
 const badServer = net.createServer((socket) =>
-	socket.once('data', () => socket.end('HTTP/1.1 999 Nope\r\ncontent-length: 0\r\n\r\n'))
+	socket.once('data', (data) => {
+		const path = String(data).split(' ')[1] ?? ''
+		socket.write(`HTTP/1.1 ${replies[path]}\r\n\r\n`)
+	})
 )
 
 let port = 0
@@ -120,8 +128,12 @@ describe('pinnedFetch', () => {
 			'tried to redirect'
 		)
 	})
-	it('rejects, without crashing, a status Response cannot hold', async () => {
-		await expect(pinnedFetch(`http://127.0.0.1:${badPort}/`)).rejects.toThrow('could not be read')
+	it.each([
+		['/999', 'could not be read'],
+		['/101', 'could not be read'],
+		['/upgrade', 'switch protocols'],
+	])('rejects, without crashing or hanging, the reply to %s', async (path, message) => {
+		await expect(pinnedFetch(`http://127.0.0.1:${badPort}${path}`)).rejects.toThrow(message)
 	})
 	it('refuses a blocked address and a non-http URL', async () => {
 		await expect(pinnedFetch('https://169.254.169.254/latest/meta-data')).rejects.toThrow(

@@ -161,6 +161,12 @@ export const pinnedFetch: typeof fetch = async (input, init) => {
 			}
 		)
 		req.on('error', reject)
+		// A 101 with upgrade headers arrives here and never as a response, and by then the socket is
+		// no longer the request's, so neither `error` nor the signal would settle the promise.
+		req.on('upgrade', (_res, socket) => {
+			socket.destroy()
+			reject(new AiNetError('The endpoint tried to switch protocols.'))
+		})
 		if (body) req.write(body)
 		req.end()
 	})
