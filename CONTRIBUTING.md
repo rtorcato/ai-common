@@ -42,7 +42,7 @@ Releases use [Changesets](https://github.com/changesets/changesets). Never bump 
 
 Add a changeset for any user-facing change: `pnpm changeset`. Pick the bump (patch/minor/major) and commit the file under `.changeset/` with your PR.
 
-Publishing is not set up yet, so there is no release workflow. How and when the package first publishes is decided with the repository owner; see [ROADMAP.md](ROADMAP.md).
+`.github/workflows/release.yml` does the rest. A push to `main` with pending changesets opens or updates the "Version Packages" PR and publishes nothing. Merging that PR is the release: the `publish` job waits for the repository owner to approve the `release` environment, then publishes to npm with OIDC trusted publishing (no npm token).
 
 ## License
 
