@@ -22,11 +22,34 @@ describe('isBlockedIp', () => {
 		'::ffff:a9fe:a9fe',
 		'ff02::1',
 		'::',
+		'fd00:ec2::23',
+		'fd20:ce::254',
+		'0:0:0:0:0:ffff:a9fe:a9fe',
+		'0:0:0:0:0:0:0:0',
+		'fd00:0ec2::0254',
+		'FE80:0:0:0:0:0:0:1',
+		'[::ffff:a9fe:a9fe]',
+		':',
+		'a:b',
+		':::',
+		'::1]:80/x',
+		'fe80::1%en0',
+		'127.1',
+		'example.com',
+		'',
 	])('blocks %s', (ip) => expect(isBlockedIp(ip)).toBe(true))
-	it.each(['127.0.0.1', '::1', '192.168.1.20', '10.0.0.5', '93.184.216.34', '2606:4700::1111'])(
-		'allows %s (a local Ollama or a public host)',
-		(ip) => expect(isBlockedIp(ip)).toBe(false)
-	)
+	it.each([
+		'127.0.0.1',
+		'::1',
+		'0:0:0:0:0:0:0:1',
+		'::ffff:127.0.0.1',
+		'192.168.1.20',
+		'10.0.0.5',
+		'93.184.216.34',
+		'2606:4700::1111',
+		'ff::1',
+		'fe8::1',
+	])('allows %s (a local Ollama or a public host)', (ip) => expect(isBlockedIp(ip)).toBe(false))
 })
 
 describe('checkEndpoint', () => {
@@ -65,6 +88,21 @@ describe('checkEndpoint', () => {
 			expect(checkEndpoint('ollama', u).ok, u).toBe(false)
 		}
 	})
+	it.each([
+		'https://metadata.google.internal./',
+		'https://metadata./',
+		'https://instance-data../latest',
+		'https://[0:0:0:0:0:ffff:a9fe:a9fe]/',
+		'https://[fd00:0ec2::0254]/',
+		'https://[fd20:ce::254]/',
+	])('refuses %s', (u) => expect(checkEndpoint('compatible', u).ok).toBe(false))
+	it('trims trailing slashes in linear time', () => {
+		const path = `${'/'.repeat(100_000)}a`
+		expect(checkEndpoint('compatible', `https://api.example.com${path}///`)).toEqual({
+			ok: true,
+			url: `https://api.example.com${path}`,
+		})
+	}, 1000)
 })
 
 describe('keyHint', () => {
