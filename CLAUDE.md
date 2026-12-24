@@ -41,7 +41,7 @@ One folder per module under `src/<name>/` with an `index.ts` and an `index.test.
 - Conventional commits are **required**. Run `pnpm commit` for a guided prompt (commitizen).
 - PRs must be **squash-merged**. Never rebase-merge or merge-commit.
 - Releases use **Changesets**. A PR that changes published source adds a changeset (`pnpm changeset`: bump type + summary). **Never bump the version manually** in `package.json`.
-- Publishing is not wired up yet. There is no `release.yml`; what goes in first and how it publishes is decided with rtorcato (see `ROADMAP.md`). Do not add a release or publish workflow on your own.
+- A merge to `main` publishes nothing: `release.yml` opens the "Version Packages" PR, merging that is the release, and `publish` waits for approval of the `release` environment. Don't merge the Version Packages PR or dispatch `release.yml` unless releasing is your job.
 
 ## Pre-commit Hooks
 

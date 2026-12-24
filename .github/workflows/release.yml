@@ -1,0 +1,224 @@
+name: 🚀 Release
+
+# Changesets, batched (rtorcato/repo-tooling#938). Every push to main opens or
+# updates the "Version Packages" PR and publishes nothing. Merging that PR is
+# the release: its push runs the `publish` job, which waits for one `release`
+# approval. A dispatch publishes anything versioned but not yet on npm (hotfix).
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+jobs:
+    # No environment: it only opens or updates the Version Packages PR, so it
+    # never asks for an approval.
+    version:
+        # Release only from the default branch; a dispatch from another is skipped.
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        # Its own group, so a publish waiting for approval never holds it: a group
+        # keeps only one pending run, and a Version Packages PR merge queued behind
+        # that wait would be dropped by the next push.
+        concurrency:
+            group: release-version
+            cancel-in-progress: false
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            pull-requests: write
+        outputs:
+            release: ${{ steps.unpublished.outputs.release }}
+        steps:
+            - name: 📦 Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  # RELEASE_TOKEN (admin PAT) lets the action push the Version Packages
+                  # branch, and its PR then runs CI; GITHUB_TOKEN-made PRs trigger none.
+                  # Falls back to GITHUB_TOKEN when no PAT is set.
+                  token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+            - name: 📦 Setup Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: .nvmrc
+
+            - name: 📦 Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+            # Ungated with RELEASE_TOKEN checked out, so no dependency install script
+            # runs here; `changeset version` needs no build.
+            - name: 📦 Install dependencies
+              run: pnpm install --frozen-lockfile --ignore-scripts
+
+            # No publish-script: with changesets pending this opens or updates the
+            # Version Packages PR; with none it does nothing.
+            - name: 📝 Open or update the Version Packages PR
+              id: changesets
+              uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+              with:
+                  github-token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+                  version-script: pnpm changeset version
+                  commit-message: 'chore(release): version packages'
+                  pr-title: 'chore(release): version packages'
+
+            # Nothing pending and a version not on npm yet: this push merged the
+            # Version Packages PR.
+            - name: 🔎 Check for a version not on npm yet
+              id: unpublished
+              if: steps.changesets.outputs.has-changesets == 'false'
+              run: |
+                  release=false
+                  for spec in $(pnpm -r ls --depth -1 --json | jq -r '.[] | select(.private != true and .name and .version) | "\(.name)@\(.version)"'); do
+                    if out=$(npm view "$spec" version 2>&1); then
+                      continue
+                    elif printf '%s' "$out" | grep -q E404; then
+                      echo "::notice::$spec is not on npm yet"
+                      release=true
+                    else
+                      printf '%s\n' "$out" >&2
+                      exit 1
+                    fi
+                  done
+                  echo "release=$release" >> "$GITHUB_OUTPUT"
+
+    publish:
+        needs: version
+        # The Version Packages PR merge, or a dispatch. Any other push skips this
+        # job, so it never queues an approval request.
+        if: github.event_name == 'workflow_dispatch' || needs.version.outputs.release == 'true'
+        # Holds the run until a required reviewer approves it. npm trusted
+        # publishing is bound to release.yml + this environment, or the OIDC
+        # exchange returns `404 package not found`.
+        environment: release
+        # Queue rather than cancel: a newer publish waits for the one ahead of it
+        # (approval included) instead of killing one already in flight
+        # (rtorcato/repo-tooling#790).
+        concurrency:
+            group: release
+            cancel-in-progress: false
+        runs-on: ubuntu-latest
+        permissions:
+            # Dispatches docs.yml after a publish.
+            actions: write
+            contents: write
+            # The failure reporter below opens an issue.
+            issues: write
+            pull-requests: write
+            id-token: write
+        steps:
+            # The commit that triggered the run, not the tip: a changeset merged while
+            # this waited for approval would otherwise make it update the Version
+            # Packages PR instead of publishing.
+            # No token is left in .git/config: the install below runs dependency
+            # install scripts. The changesets step gets RELEASE_TOKEN through its
+            # own `github-token` input, which it uses for its pushes and releases.
+            - name: 📦 Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: 📦 Setup Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: .nvmrc
+                  registry-url: https://registry.npmjs.org
+
+            - name: 📦 Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+            - name: 📦 Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: 🏗️ Build for release
+              run: pnpm run build-prod
+
+            # OIDC trusted publishing needs npm >= 11.5.1; the runner's bundled npm
+            # may be older. Pinned to a range, not `latest`, so a future npm major
+            # can't change publishing unannounced.
+            - name: 📦 Upgrade npm for OIDC trusted publishing
+              run: npm install -g npm@^11.5.1
+
+            # Publishes the package if its version is not on npm yet, then tags it
+            # and creates its GitHub release. No NPM_TOKEN: OIDC trusted publishing,
+            # via `id-token: write` above.
+            - name: 🚀 Publish to npm
+              id: publish
+              uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+              with:
+                  publish-script: pnpm changeset publish
+                  github-token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+                  version-script: pnpm changeset version
+                  commit-message: 'chore(release): version packages'
+                  pr-title: 'chore(release): version packages'
+
+            # The changelog page is built from the GitHub Releases API at docs
+            # build time, so a publish only reaches the site once the site is
+            # rebuilt. docs.yml cannot subscribe to `release` itself: that event
+            # runs with `github.ref` set to the tag, and the `github-pages`
+            # environment only accepts deployments from `main`. A GITHUB_TOKEN
+            # release also starts no `release` run at all.
+            - name: 📘 Redeploy the docs after a publish
+              if: steps.publish.outputs.published == 'true'
+              # The publish has already happened by this point, so a hiccup here
+              # must not fail the job and fire the reporter below. Worst case the
+              # docs refresh on the next apps/docs change.
+              continue-on-error: true
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+              run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"
+
+            # Releases failed silently from 2026-08-08 to 2026-08-11 because nothing
+            # surfaced the failure. A failed job does not imply a failed release:
+            # the publish may have gone through before a later step failed. So check
+            # npm here rather than letting the reporter guess.
+            - name: 🔎 Determine whether the version is on npm
+              id: shipped
+              if: failure()
+              run: |
+                  spec="$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")"
+                  if npm view "$spec" version >/dev/null 2>&1; then
+                      echo "spec=$spec" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "spec=" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: 🔔 Report release failure
+              if: failure()
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+              env:
+                  SHIPPED: ${{ steps.shipped.outputs.spec }}
+              with:
+                  script: |
+                      const spec = process.env.SHIPPED
+                      const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+                      // Never assert "nothing was published" without checking — #215
+                      // was filed saying exactly that about a release that had
+                      // already put 3.0.0 on npm.
+                      const outcome = spec
+                        ? [
+                            `**\`${spec}\` is on npm.** The job failed after the publish (or there`,
+                            'was nothing new to publish), so check which step failed before',
+                            'assuming anything is broken.',
+                          ]
+                        : [
+                            '**Nothing was published.** The version on this commit is not on npm,',
+                            'so the job failed before or during the publish. Releases stay',
+                            'blocked until this is fixed.',
+                          ]
+                      await github.rest.issues.create({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        title: spec
+                          ? `Release job failed after publishing ${spec}`
+                          : `Release failed on ${context.sha.slice(0, 7)}`,
+                        body: [
+                          `The \`publish\` job failed on \`${context.sha}\`.`,
+                          '',
+                          ...outcome,
+                          '',
+                          `[View the run](${runUrl})`,
+                        ].join('\n'),
+                        labels: ['bug'],
+                      })
