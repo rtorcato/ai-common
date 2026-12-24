@@ -178,6 +178,26 @@ function isBlockedV4(a: string): boolean {
 	)
 }
 
+// The eight 16-bit groups of an address as canonicalV6 writes it: hex only, at most one `::`.
+function groupsOf(v6: string): number[] {
+	const [head, tail] = v6
+		.split('::')
+		.map((part) => (part ? part.split(':').map((g) => Number.parseInt(g, 16)) : []))
+	if (!tail) return head ?? []
+	const zeros = new Array<number>(8 - (head?.length ?? 0) - tail.length).fill(0)
+	return [...(head ?? []), ...zeros, ...tail]
+}
+
+// IPv6 ranges that carry an IPv4 address which a translator or tunnel sends the traffic on to:
+// the leading groups that mark each range, and the group where the IPv4 address starts.
+const EMBEDDED_V4: [prefix: number[], at: number][] = [
+	[[0, 0, 0, 0, 0, 0xffff], 6], // IPv4-mapped, ::ffff:0:0/96
+	[[0, 0, 0, 0, 0xffff, 0], 6], // IPv4-translated, ::ffff:0:0:0/96
+	[[0, 0, 0, 0, 0, 0], 6], // IPv4-compatible, ::/96
+	[[0x64, 0xff9b, 0, 0, 0, 0], 6], // NAT64, 64:ff9b::/96
+	[[0x2002], 1], // 6to4, 2002::/16
+]
+
 // AWS instance metadata and EKS Pod Identity, and GCE metadata.
 const METADATA_V6 = new Set(['fd00:ec2::254', 'fd00:ec2::23', 'fd20:ce::254'])
 
@@ -193,12 +213,17 @@ function trimEnd(s: string, char: string): string {
  * endpoint may never reach. Loopback and private ranges are allowed, for a local Ollama. Anything
  * that is not an IP address is blocked.
  *
+ * An IPv6 address that carries an IPv4 one (IPv4-mapped, -translated or -compatible, NAT64
+ * `64:ff9b::/96` or 6to4) is judged by that IPv4 address. All of `64:ff9b:1::/48` is blocked. A
+ * network's own NAT64 prefix can't be recognised.
+ *
  * @example
  * ```typescript
  * import { isBlockedIp } from '@rtorcato/ai-common/endpoint'
  *
  * isBlockedIp('169.254.169.254') // true
  * isBlockedIp('192.168.1.20') // false
+ * isBlockedIp('64:ff9b::a9fe:a9fe') // true: 169.254.169.254 behind NAT64
  * ```
  *
  * @param ip - An IPv4 or IPv6 address, with or without brackets.
@@ -209,19 +234,18 @@ export function isBlockedIp(ip: string): boolean {
 	if (V4.test(a)) return isBlockedV4(a)
 	const v6 = canonicalV6(a)
 	if (v6 === null) return true
-	const mapped = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6)
-	if (mapped?.[1] && mapped[2]) {
-		const hi = Number.parseInt(mapped[1], 16)
-		const lo = Number.parseInt(mapped[2], 16)
+	// Loopback sits inside ::/96 but carries no IPv4 address.
+	if (v6 === '::1') return false
+	const g = groupsOf(v6)
+	// 64:ff9b:1::/48 is each network's own NAT64 space, so where the IPv4 sits isn't known.
+	if (g[0] === 0x64 && g[1] === 0xff9b && g[2] === 1) return true
+	const range = EMBEDDED_V4.find(([prefix]) => prefix.every((group, i) => g[i] === group))
+	if (range) {
+		const [hi = 0, lo = 0] = g.slice(range[1])
 		return isBlockedV4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`)
 	}
 	// fe80::/10 (link-local) and ff00::/8 (multicast).
-	return (
-		v6 === '::' ||
-		/^fe[89ab][0-9a-f]:/.test(v6) ||
-		/^ff[0-9a-f]{2}:/.test(v6) ||
-		METADATA_V6.has(v6)
-	)
+	return /^fe[89ab][0-9a-f]:/.test(v6) || /^ff[0-9a-f]{2}:/.test(v6) || METADATA_V6.has(v6)
 }
 
 const METADATA_HOSTS = new Set(['metadata.google.internal', 'metadata', 'instance-data'])

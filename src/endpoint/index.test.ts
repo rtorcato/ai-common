@@ -37,6 +37,30 @@ describe('isBlockedIp', () => {
 		'127.1',
 		'example.com',
 		'',
+		// NAT64
+		'64:ff9b::a9fe:a9fe',
+		'64:ff9b::169.254.169.254',
+		'64:ff9b::a9fe:0',
+		'64:ff9b::6464:64c8',
+		'64:ff9b::',
+		'64:ff9b:1::a9fe:a9fe',
+		'64:ff9b:1::5db8:d822',
+		'64:ff9b:1:a9fe:a9:fe00::',
+		// 6to4
+		'2002:a9fe:a9fe::',
+		'2002:a9fe:a9fe:1:2:3:4:5',
+		'2002:e000:1::1',
+		'2002::1',
+		// IPv4-compatible
+		'::169.254.169.254',
+		'::a9fe:a9fe',
+		'::a9fe:0',
+		'::2',
+		// IPv4-translated
+		'::ffff:0:a9fe:a9fe',
+		'::ffff:0:169.254.169.254',
+		'0:0:0:0:ffff:0:a9fe:a9fe',
+		'::ffff:0:0:0',
 	])('blocks %s', (ip) => expect(isBlockedIp(ip)).toBe(true))
 	it.each([
 		'127.0.0.1',
@@ -49,6 +73,18 @@ describe('isBlockedIp', () => {
 		'2606:4700::1111',
 		'ff::1',
 		'fe8::1',
+		// A public or private address stays allowed, so DNS64 networks still work.
+		'64:ff9b::5db8:d822',
+		'64:ff9b::c0a8:114',
+		'2002:5db8:d822::1',
+		'::5db8:d822',
+		'::ffff:0:5db8:d822',
+		// Next to the ranges above, but outside them.
+		'64:ff9b:2::a9fe:a9fe',
+		'64:ff9a::a9fe:a9fe',
+		'2003:a9fe:a9fe::',
+		'::fffe:0:a9fe:a9fe',
+		'1::a9fe:a9fe',
 	])('allows %s (a local Ollama or a public host)', (ip) => expect(isBlockedIp(ip)).toBe(false))
 })
 
@@ -95,6 +131,10 @@ describe('checkEndpoint', () => {
 		'https://[0:0:0:0:0:ffff:a9fe:a9fe]/',
 		'https://[fd00:0ec2::0254]/',
 		'https://[fd20:ce::254]/',
+		'https://[64:ff9b::a9fe:a9fe]/',
+		'https://[2002:a9fe:a9fe::]/',
+		'https://[::169.254.169.254]/',
+		'https://[::ffff:0:a9fe:a9fe]/',
 	])('refuses %s', (u) => expect(checkEndpoint('compatible', u).ok).toBe(false))
 	it('trims trailing slashes in linear time', () => {
 		const path = `${'/'.repeat(100_000)}a`
